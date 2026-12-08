@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, CheckCircle2, CircleHelp, Coins, Flame, Link2, ShieldCheck, Target, UserRound } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Coins, Flame, Link2, ShieldCheck, Target, UserRound } from "lucide-react";
 
 const sections = [
   { icon: UserRound, title: "What is Trippy?", text: "Trippy is a community rewards platform designed to recognize social presence and encourage genuine participation. Members use an X account to create their Trippy identity and access member features." },
@@ -13,7 +13,6 @@ const sections = [
   { icon: Flame, title: "Daily streak", text: "The planned daily streak follows a repeating seven-day cycle: 100, 200, 300, 400, 500, 600 and 700 $TRIPPY. After day seven, the cycle returns to day one. A missed full day resets the streak. Claims use the platform's UTC server clock and are limited to one per UTC day." },
   { icon: UserRound, title: "Accounts, deletion and FAQ", text: "One X account is linked to one Trippy account at a time, and members can reconnect that account. Members may request deletion. Registering again later starts from zero: previous rewards, referral rewards, quest progress and leaderboard position do not carry over, subject to applicable law and the final deletion policy." },
 ];
-
 const faqs = [
   ["Can I join without a wallet?", "Yes. Wallet connection is intended to be optional for joining and using the dashboard. A wallet may be required later for supported on-chain claims."],
   ["Can I recalculate my X score?", "The current product design uses a one-time score snapshot rather than automatic ongoing recalculation."],
@@ -23,12 +22,10 @@ const faqs = [
 
 export default function DocsPage() {
   return <main className="min-h-screen bg-[#f8f5f0]">
-    <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-6"><Link href="/" className="font-black tracking-[.18em] text-teak-900">TRIPPY</Link><Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-teak-700 hover:text-teak-950"><ArrowLeft size={16}/> Home</Link></header>
+    <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5"><Link href="/" aria-label="Trippy home" className="inline-flex items-center gap-3"><img src="/trippy-emblem.svg" alt="" className="h-10 w-10 rounded-full"/><span><span className="block text-lg font-black tracking-[.17em] text-teak-950">TRIPPY</span><span className="block text-[9px] font-bold tracking-[.35em] text-teak-600">A I R D R O P</span></span></Link><Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-teak-700 hover:text-teak-950"><ArrowLeft size={16}/> Home</Link></header>
     <section className="mx-auto max-w-5xl px-5 pb-20 pt-10">
       <div className="max-w-2xl"><p className="text-xs font-black uppercase tracking-[.25em] text-teak-600">Trippy documentation</p><h1 className="mt-4 text-5xl font-black tracking-tight text-teak-950">The guide to Trippy.</h1><p className="mt-5 text-lg leading-8 text-teak-700">Everything members need to understand the platform, from account setup and reputation to quests, referrals and rewards.</p></div>
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
-        {sections.map(({icon: Icon, title, text}, i) => <article key={title} className="rounded-3xl border border-teak-900/10 bg-white p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-teak-100 text-teak-800"><Icon size={19}/></span><span className="text-xs font-black text-teak-400">{String(i+1).padStart(2,"0")}</span></div><h2 className="mt-5 text-xl font-extrabold text-teak-950">{title}</h2><p className="mt-3 text-sm leading-7 text-teak-700">{text}</p></article>)}
-      </div>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2">{sections.map(({icon: Icon,title,text},i)=><article key={title} className="rounded-3xl border border-teak-900/10 bg-white p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-teak-100 text-teak-800"><Icon size={19}/></span><span className="text-xs font-black text-teak-400">{String(i+1).padStart(2,"0")}</span></div><h2 className="mt-5 text-xl font-extrabold text-teak-950">{title}</h2><p className="mt-3 text-sm leading-7 text-teak-700">{text}</p></article>)}</div>
       <div className="mt-14"><p className="text-xs font-black uppercase tracking-[.25em] text-teak-600">Helpful answers</p><h2 className="mt-3 text-3xl font-black text-teak-950">Frequently asked questions</h2><div className="mt-6 divide-y divide-teak-900/10 rounded-3xl border border-teak-900/10 bg-white px-6">{faqs.map(([q,a])=><article key={q} className="py-5"><h3 className="font-bold text-teak-950">{q}</h3><p className="mt-2 text-sm leading-7 text-teak-700">{a}</p></article>)}</div></div>
       <p className="mt-8 rounded-2xl bg-teak-100 p-5 text-sm leading-7 text-teak-800">These pages describe Trippy's intended product design and are not a guarantee that every feature is currently available. Final campaign terms, privacy disclosures, integrations and verification methods will be published before launch.</p>
     </section>
