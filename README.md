@@ -1,24 +1,26 @@
 # Trippy
 
-Trippy is an X-connected rewards and quest platform. This repository contains the web application foundation.
-
-## Planned stack
-
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Supabase (database and server-side services)
-- X OAuth 2.0 (PKCE)
+Trippy is an X-connected rewards and quest platform built with Next.js, TypeScript and Supabase.
 
 ## Development status
 
-The initial public website and application scaffold are being built. Authentication, account verification, X API integrations, reward accounting, quest verification, and production deployment require configured provider credentials and security review before they can be enabled.
+- Phase 2 public website: complete.
+- Phase 3 authentication foundation: X OAuth 2.0 / PKCE routes, signed HTTP-only sessions, encrypted provider-token storage, unique X identity constraint, session inspection, logout and account deletion endpoints are implemented.
+- X sign-in is not live until the X Developer app and Supabase project are configured and the SQL migration is applied.
+- Account confirmation, onboarding, reward ledger, referrals and admin permissions are separate upcoming phases.
 
 ## Local development
 
-1. Install Node.js 20 or newer.
+1. Use Node.js 20 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and fill in the required values when integrating Supabase and X OAuth.
-4. Run `npm run dev`.
+3. Copy `.env.example` to `.env.local` and configure the secrets.
+4. Apply `supabase/migrations/202612080001_trippy_profiles.sql` in the Supabase SQL editor.
+5. Run `npm run dev`.
 
-Never commit real API keys, OAuth secrets, database service-role keys, or user tokens.
+Never commit real API keys, OAuth secrets, database service-role keys, encryption keys or user tokens.
+
+## X OAuth callback
+
+Register the exact callback URL `https://YOUR_DOMAIN/api/auth/x/callback` in the X Developer Portal. For local development, register the matching localhost callback separately if your X app configuration supports it.
+
+The OAuth flow requests `users.read`, `tweet.read` and `offline.access`. Provider tokens are encrypted before they are written to Supabase. The browser receives only a signed, HTTP-only application session cookie.
