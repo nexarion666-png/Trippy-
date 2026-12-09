@@ -62,6 +62,15 @@ create table if not exists public.trippy_referral_settings (
 insert into public.trippy_referral_settings (id) values (true)
 on conflict (id) do nothing;
 
+-- Initial referral reward: 500 TRIPPY tokens per qualified referral.
+-- Preserve any non-zero reward amounts already configured by an administrator.
+update public.trippy_referral_settings
+   set reward_trippy_tokens = 500,
+       updated_at = now()
+ where id = true
+   and reward_usdt = 0
+   and reward_trippy_tokens = 0;
+
 create table if not exists public.trippy_referrals (
   id uuid primary key default gen_random_uuid(),
   referrer_x_user_id text not null references public.trippy_profiles(x_user_id) on delete restrict,
