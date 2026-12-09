@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = getSupabaseAdmin();
+  const { data: onboarding } = await supabase.from("trippy_profiles").select("onboarding_completed_at").eq("x_user_id", xUserId).maybeSingle();
+  if (!onboarding?.onboarding_completed_at) return NextResponse.json({ error: "Complete onboarding first." }, { status: 403 });
   const { data: quest, error: questError } = await supabase.from("trippy_quests")
     .select("id, is_active, starts_at, ends_at")
     .eq("id", body.questId).maybeSingle();
