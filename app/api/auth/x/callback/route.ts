@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
     if (!profile?.id || !profile.username) throw new Error("X returned an incomplete profile.");
 
     const supabase = getSupabaseAdmin();
-    const { data: existingProfile, error: lookupError } = await supabase.from("trippy_profiles").select("score_calculated_at").eq("x_user_id", profile.id).maybeSingle();
+    const { data: existingProfile, error: lookupError } = await supabase.from("trippy_profiles").select("score_calculated_at, onboarding_completed_at").eq("x_user_id", profile.id).maybeSingle();
     if (lookupError) throw new Error("Could not check the existing Trippy profile.");
     const initialScore = existingProfile?.score_calculated_at ? null : calculateInitialXScore(profile);
     const profileUpdate = {
@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
     if (error) throw new Error("Could not save the Trippy account.");
 
     const session = await createSession(profile.id);
-    const response = NextResponse.redirect(new URL("/dashboard?welcome=1", request.url));
+    const response = NextResponse.redirect(new URL(existingProfile?.onboarding_completed_at ? "/dashboard?welcome=1" : "/onboarding", request.url));
     response.cookies.set(SESSION_COOKIE, session, sessionCookieOptions);
     clearOAuthCookies(response);
     return response;
