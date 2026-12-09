@@ -29,7 +29,7 @@ export async function GET() {
   const rankedProfiles = rankedIds.length ? await db.from("trippy_profiles").select("x_user_id, x_username").in("x_user_id", rankedIds) : { data: [], error: null };
   if (rankedProfiles.error) return NextResponse.json({ error: "Unable to load referral leaderboard." }, { status: 500 });
   const rankedMap = new Map((rankedProfiles.data ?? []).map((item) => [item.x_user_id, item.x_username]));
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://trippy.trippyofficial.workers.dev").replace(/\\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://trippy.trippyofficial.workers.dev").replace(/\/$/, "");
   return NextResponse.json({
     referralCode: profile.referral_code,
     referralLink: `${siteUrl}/r/${profile.referral_code}`,
