@@ -12,14 +12,31 @@ update public.trippy_profiles
 create unique index if not exists trippy_profiles_referral_code_uidx
   on public.trippy_profiles (referral_code);
 
-alter table public.trippy_profiles
-  add constraint trippy_profiles_referred_by_fk
-  foreign key (referred_by_x_user_id)
-  references public.trippy_profiles(x_user_id) on delete set null;
+-- Make constraint creation safe if this migration was partially applied earlier.
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'trippy_profiles_referred_by_fk'
+       and conrelid = 'public.trippy_profiles'::regclass
+  ) then
+    alter table public.trippy_profiles
+      add constraint trippy_profiles_referred_by_fk
+      foreign key (referred_by_x_user_id)
+      references public.trippy_profiles(x_user_id) on delete set null;
+  end if;
 
-alter table public.trippy_profiles
-  add constraint trippy_profiles_no_self_referral
-  check (referred_by_x_user_id is null or referred_by_x_user_id <> x_user_id);
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'trippy_profiles_no_self_referral'
+       and conrelid = 'public.trippy_profiles'::regclass
+  ) then
+    alter table public.trippy_profiles
+      add constraint trippy_profiles_no_self_referral
+      check (referred_by_x_user_id is null or referred_by_x_user_id <> x_user_id);
+  end if;
+end;
+$;
 
 create or replace function public.trippy_generate_referral_code()
 returns trigger language plpgsql set search_path = public as $$
