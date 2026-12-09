@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCurrentTrippyAdmin, recordAdminAction } from "@/lib/admin-auth";
 import AdminUserControls from "./admin-user-controls";
 import AdminQuestControls from "./admin-quest-controls";
+import AdminRewardSettings from "./admin-reward-settings";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
@@ -43,6 +44,7 @@ export default async function AdminPage() {
         </header>
         <AdminUserControls />
         <AdminQuestControls />
+        <AdminRewardSettings />
         <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Total registered", number(userCount.count), "All Trippy profiles"],
