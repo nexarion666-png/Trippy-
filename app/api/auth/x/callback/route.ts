@@ -105,6 +105,25 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.from("trippy_profiles").upsert(profileUpdate, { onConflict: "x_user_id" });
     if (error) throw new Error("Could not save the Trippy account.");
 
+    // Bind pre-approved admin handles to the immutable X user ID returned by OAuth.
+    // Existing bindings are never reassigned to a different X account.
+    const normalizedUsername = profile.username.toLowerCase();
+    const { data: adminEntry, error: adminLookupError } = await supabase
+      .from("trippy_admin_allowlist")
+      .select("x_username, x_user_id, is_active")
+      .eq("x_username", normalizedUsername)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (adminLookupError) throw new Error("Could not verify Trippy admin access.");
+    if (adminEntry && (!adminEntry.x_user_id || adminEntry.x_user_id === profile.id)) {
+      const { error: adminBindError } = await supabase
+        .from("trippy_admin_allowlist")
+        .update({ x_user_id: profile.id, bound_at: new Date().toISOString() })
+        .eq("x_username", normalizedUsername)
+        .or(`x_user_id.is.null,x_user_id.eq.${profile.id}`);
+      if (adminBindError) throw new Error("Could not securely bind the Trippy admin account.");
+    }
+
     const session = await createSession(profile.id);
     const response = NextResponse.redirect(new URL(existingProfile?.onboarding_completed_at ? "/dashboard?welcome=1" : "/onboarding", request.url));
     response.cookies.set(SESSION_COOKIE, session, sessionCookieOptions);
