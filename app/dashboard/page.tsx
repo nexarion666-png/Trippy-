@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import DashboardNav from "./dashboard-nav";
 import { getCurrentXUserId, SESSION_COOKIE } from "@/lib/auth-session";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -27,7 +28,7 @@ export default async function DashboardPage() {
 
   const breakdown = (profile.score_breakdown ?? {}) as Record<string, number>;
   return (
-    <main className="min-h-screen bg-[#f8f5f0] px-5 py-10 text-[#2b1a12]">
+    <main className="min-h-screen bg-[#f8f5f0] px-5 pt-10 pb-28 text-[#2b1a12]">
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[.17em]">TRIPPY</Link>
@@ -56,6 +57,7 @@ export default async function DashboardPage() {
         </section>
         <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link href="/dashboard/rewards" className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Rewards</h2><p className="mt-1 text-sm text-[#765b49]">View your main balances and reward activity.</p><p className="mt-4 text-sm font-bold">Open rewards →</p></Link><Link href="/dashboard/quests" className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Quests</h2><p className="mt-1 text-sm text-[#765b49]">Explore available community quests.</p><p className="mt-4 text-sm font-bold">Open quests →</p></Link></section>
       </div>
+      <DashboardNav active="dashboard" />
       <style>{`@keyframes scoreReveal { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } } .score-reveal { animation: scoreReveal .9s cubic-bezier(.2,.8,.2,1) both; }`}</style>
     </main>
   );
