@@ -24,3 +24,7 @@ Never commit real API keys, OAuth secrets, database service-role keys, encryptio
 Register the exact callback URL `https://YOUR_DOMAIN/api/auth/x/callback` in the X Developer Portal. For local development, register the matching localhost callback separately if your X app configuration supports it.
 
 The OAuth flow requests `users.read`, `tweet.read` and `offline.access`. Provider tokens are encrypted before they are written to Supabase. The browser receives only a signed, HTTP-only application session cookie.
+
+## Cloudflare deployment
+
+This repository is connected to the Trippy Cloudflare Worker through Git integration. Push a commit to the production branch to trigger a fresh build and deployment. After changing Worker environment variables or secrets in the Cloudflare dashboard, verify the active deployment version and test the production application; do not assume a settings save has rebuilt the Worker.
