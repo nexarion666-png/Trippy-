@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const admin = await getCurrentTrippyAdmin();
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
   let body: {
-    id?: unknown; slug?: unknown; title?: unknown; description?: unknown;
+    id?: unknown; slug?: unknown; title?: unknown; description?: unknown; taskUrl?: unknown;
     rewardUsdt?: unknown; rewardTokens?: unknown; verificationType?: unknown;
     isActive?: unknown; startsAt?: unknown; endsAt?: unknown;
   };
@@ -36,14 +36,14 @@ export async function POST(request: NextRequest) {
   }
   const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
   const title = typeof body.title === "string" ? body.title.trim() : "";
-  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() : "";\n  const taskUrl = typeof body.taskUrl === "string" ? body.taskUrl.trim() : "";\n  let parsedTaskUrl: URL | null = null;\n  if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
   const verificationType = body.verificationType;
   const startsAt = body.startsAt ? new Date(String(body.startsAt)) : null;
   const endsAt = body.endsAt ? new Date(String(body.endsAt)) : null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || title.length < 3 || title.length > 100 ||
-      description.length < 5 || description.length > 2000 || !Number.isFinite(usdt) ||
+      description.length < 5 || description.length > 2000 || (taskUrl.length > 2048) || (taskUrl && (!parsedTaskUrl || parsedTaskUrl.protocol !== "https:")) || !Number.isFinite(usdt) ||
       usdt < 0 || usdt > 1000000 || !Number.isSafeInteger(tokens) || tokens < 0 ||
       tokens > 1000000000000 || !["manual", "admin", "system"].includes(String(verificationType)) ||
       (startsAt && Number.isNaN(startsAt.getTime())) || (endsAt && Number.isNaN(endsAt.getTime())) ||
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   }
   const db = getSupabaseAdmin();
   const values = {
-    slug, title, description, reward_usdt: usdt, reward_trippy_tokens: tokens,
+    slug, title, description, task_url: taskUrl || null, reward_usdt: usdt, reward_trippy_tokens: tokens,
     verification_type: verificationType, is_active: body.isActive === true,
     starts_at: startsAt?.toISOString() ?? null, ends_at: endsAt?.toISOString() ?? null,
     updated_at: new Date().toISOString()
