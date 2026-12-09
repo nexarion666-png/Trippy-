@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth-session";
 import { encryptProviderToken, X_STATE_COOKIE, X_VERIFIER_COOKIE } from "@/lib/x-oauth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { calculateInitialXScore } from "@/lib/x-score";
 
 export const runtime = "nodejs";
 
@@ -64,13 +65,16 @@ export async function GET(request: NextRequest) {
     });
     if (!profileResponse.ok) throw new Error("Could not retrieve the X profile.");
     const profilePayload = await profileResponse.json() as {
-      data?: { id: string; username: string; name: string; profile_image_url?: string; created_at?: string };
+      data?: { id: string; username: string; name: string; profile_image_url?: string; created_at?: string; public_metrics?: { followers_count?: number; following_count?: number; tweet_count?: number; listed_count?: number; like_count?: number } };
     };
     const profile = profilePayload.data;
     if (!profile?.id || !profile.username) throw new Error("X returned an incomplete profile.");
 
     const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from("trippy_profiles").upsert({
+    const { data: existingProfile, error: lookupError } = await supabase.from("trippy_profiles").select("score_calculated_at").eq("x_user_id", profile.id).maybeSingle();
+    if (lookupError) throw new Error("Could not check the existing Trippy profile.");
+    const initialScore = existingProfile?.score_calculated_at ? null : calculateInitialXScore(profile);
+    const profileUpdate = {
       x_user_id: profile.id,
       x_username: profile.username,
       display_name: profile.name ?? profile.username,
@@ -79,11 +83,15 @@ export async function GET(request: NextRequest) {
       x_refresh_token_encrypted: tokenData.refresh_token ? encryptProviderToken(tokenData.refresh_token) : null,
       x_token_expires_at: tokenData.expires_in ? new Date(Date.now() + tokenData.expires_in * 1000).toISOString() : null,
       last_x_connected_at: new Date().toISOString(),
-    }, { onConflict: "x_user_id" });
+      x_created_at: profile.created_at ?? null,
+      x_metrics: profile.public_metrics ?? {},
+      ...(initialScore ? { score: initialScore.score, score_breakdown: initialScore.breakdown, estimated_usdt: initialScore.estimated_usdt, estimated_trippy_tokens: initialScore.estimated_trippy_tokens, score_calculated_at: new Date().toISOString() } : {}),
+    };
+    const { error } = await supabase.from("trippy_profiles").upsert(profileUpdate, { onConflict: "x_user_id" });
     if (error) throw new Error("Could not save the Trippy account.");
 
     const session = await createSession(profile.id);
-    const response = NextResponse.redirect(new URL("/login?success=connected", request.url));
+    const response = NextResponse.redirect(new URL("/dashboard?welcome=1", request.url));
     response.cookies.set(SESSION_COOKIE, session, sessionCookieOptions);
     clearOAuthCookies(response);
     return response;
