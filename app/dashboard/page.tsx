@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentXUserId, SESSION_COOKIE } from "@/lib/auth-session";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import RewardsPanel from "./rewards-panel";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,10 +19,11 @@ export default async function DashboardPage() {
   if (!xUserId) redirect("/login");
   const { data: profile, error } = await getSupabaseAdmin()
     .from("trippy_profiles")
-    .select("x_username, display_name, avatar_url, score, score_breakdown, estimated_usdt, estimated_trippy_tokens, score_calculated_at")
+    .select("x_username, display_name, avatar_url, score, score_breakdown, estimated_usdt, estimated_trippy_tokens, score_calculated_at, onboarding_completed_at, usdt_balance, trippy_token_balance")
     .eq("x_user_id", xUserId)
     .maybeSingle();
   if (error || !profile) redirect("/login?error=profile_unavailable");
+  if (!profile.onboarding_completed_at) redirect("/onboarding");
 
   const breakdown = (profile.score_breakdown ?? {}) as Record<string, number>;
   return (
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
           <div className="mt-6 space-y-5">{rows.map(([label, key, cap]) => <div key={key}><div className="mb-2 flex justify-between gap-4 text-sm"><span className="font-semibold">{label}</span><span className="font-bold tabular-nums">{Number(breakdown[key] ?? 0)} / {cap.replace(" points", "")}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#eee7df]"><div className="h-full rounded-full bg-[#9a6847]" style={{ width: `${Math.min(100, Number(breakdown[key] ?? 0) / Number(cap.split(" ")[0]) * 100)}%` }} /></div></div>)}</div>
           <p className="mt-6 text-xs leading-5 text-[#8b7769]">Reward estimates are pending and are not a guarantee of payment. Final distribution depends on Trippy's published reward rules and available funding.</p>
         </section>
-        <RewardsPanel />
+        <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link href="/dashboard/rewards" className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Rewards</h2><p className="mt-1 text-sm text-[#765b49]">View your main balances and reward activity.</p><p className="mt-4 text-sm font-bold">Open rewards →</p></Link><Link href="/dashboard/quests" className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Quests</h2><p className="mt-1 text-sm text-[#765b49]">Explore available community quests.</p><p className="mt-4 text-sm font-bold">Open quests →</p></Link></section>
       </div>
       <style>{`@keyframes scoreReveal { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } } .score-reveal { animation: scoreReveal .9s cubic-bezier(.2,.8,.2,1) both; }`}</style>
     </main>
