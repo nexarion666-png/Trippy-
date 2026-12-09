@@ -10,6 +10,8 @@ export async function GET() {
   if (!xUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const supabase = getSupabaseAdmin();
+  const { data: onboarding } = await supabase.from("trippy_profiles").select("onboarding_completed_at").eq("x_user_id", xUserId).maybeSingle();
+  if (!onboarding?.onboarding_completed_at) return NextResponse.json({ error: "Complete onboarding first." }, { status: 403 });
   const [profileResult, questsResult, userQuestsResult, ledgerResult] = await Promise.all([
     supabase.from("trippy_profiles")
       .select("usdt_balance, trippy_token_balance, daily_streak, last_daily_checkin")
