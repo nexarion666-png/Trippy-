@@ -47,7 +47,12 @@ export async function getCurrentXUserId() {
       .select("is_suspended")
       .eq("x_user_id", xUserId)
       .maybeSingle();
-    if (error || !profile || profile.is_suspended) return null;
+    if (error) {
+      // Preserve existing sign-in while the admin-controls migration is being applied.
+      if ((error as { code?: string }).code === "42703") return xUserId;
+      return null;
+    }
+    if (!profile || profile.is_suspended) return null;
     return xUserId;
   } catch {
     return null;
