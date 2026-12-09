@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 type ReferralData = {
   referralCode: string; referralLink: string; rewardSettings: { usdt: number; tokens: number };
   summary: { total: number; qualified: number; rewarded: number };
-  referrals: Array<{ username: string; joinedAt: string; qualifiedAt: string; status: string; rewardUsdt: number; rewardTokens: number }>;
+  referrals: Array<{ username: string; joinedAt: string; qualifiedAt: string | null; status: string; rewardUsdt: number; rewardTokens: number }>;
   leaderboard: Array<{ rank: number; username: string; referrals: number; isYou: boolean }>;
 };
 export default function ReferralPanel() {
@@ -53,7 +53,7 @@ export default function ReferralPanel() {
       </div>
       <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6">
         <h2 className="text-lg font-black">Your referrals</h2>
-        {data.referrals.length ? <div className="mt-4 divide-y divide-[#2b1a12]/10">{data.referrals.map((item, index) => <div key={item.username + item.qualifiedAt + index} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-bold">@{item.username}</p><p className="mt-1 text-xs text-[#8b7769]">Qualified {new Date(item.qualifiedAt).toLocaleDateString()}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${item.status === "rewarded" ? "bg-green-100 text-green-800" : "bg-[#f5eee7] text-[#765b49]"}`}>{item.status === "rewarded" ? "Rewarded" : "Qualified"}</span></div>)}</div> : <p className="mt-3 text-sm text-[#765b49]">No successful referrals yet. Share your link to invite your first member.</p>}
+        {data.referrals.length ? <div className="mt-4 divide-y divide-[#2b1a12]/10">{data.referrals.map((item, index) => <div key={item.username + item.joinedAt + index} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-bold">@{item.username}</p><p className="mt-1 text-xs text-[#8b7769]">Joined {new Date(item.joinedAt).toLocaleDateString()}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${item.status === "rewarded" ? "bg-green-100 text-green-800" : "bg-[#f5eee7] text-[#765b49]"}`}>{item.status === "rewarded" ? "Rewarded" : item.status === "qualified" ? "Qualified" : item.status === "processing" ? "Processing" : "Pending"}</span></div>)}</div> : <p className="mt-3 text-sm text-[#765b49]">No successful referrals yet. Share your link to invite your first member.</p>}
       </div>
       <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6">
         <h2 className="text-lg font-black">Referral leaderboard</h2>
