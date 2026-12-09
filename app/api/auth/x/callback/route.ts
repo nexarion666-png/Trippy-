@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { calculateInitialXScore } from "@/lib/x-score";
 
 export const runtime = "nodejs";
+const REFERRAL_COOKIE = "trippy_referral";
 
 function safeEqual(a: string, b: string) {
   const left = createHash("sha256").update(a).digest();
@@ -16,6 +17,7 @@ function safeEqual(a: string, b: string) {
 function clearOAuthCookies(response: NextResponse) {
   response.cookies.set(X_STATE_COOKIE, "", { path: "/", maxAge: 0 });
   response.cookies.set(X_VERIFIER_COOKIE, "", { path: "/", maxAge: 0 });
+  response.cookies.set(REFERRAL_COOKIE, "", { path: "/", maxAge: 0 });
 }
 
 export async function GET(request: NextRequest) {
@@ -71,8 +73,20 @@ export async function GET(request: NextRequest) {
     if (!profile?.id || !profile.username) throw new Error("X returned an incomplete profile.");
 
     const supabase = getSupabaseAdmin();
-    const { data: existingProfile, error: lookupError } = await supabase.from("trippy_profiles").select("score_calculated_at, onboarding_completed_at").eq("x_user_id", profile.id).maybeSingle();
+    const { data: existingProfile, error: lookupError } = await supabase.from("trippy_profiles")
+      .select("score_calculated_at, onboarding_completed_at, referred_by_x_user_id")
+      .eq("x_user_id", profile.id).maybeSingle();
     if (lookupError) throw new Error("Could not check the existing Trippy profile.");
+
+    let referredBy: string | null = null;
+    const referralCode = request.cookies.get(REFERRAL_COOKIE)?.value?.trim().toUpperCase();
+    if (!existingProfile && referralCode && /^[A-Z0-9]{6,16}$/.test(referralCode)) {
+      const { data: referrer, error: referralLookupError } = await supabase.from("trippy_profiles")
+        .select("x_user_id").eq("referral_code", referralCode).maybeSingle();
+      if (referralLookupError) throw new Error("Could not validate the referral code.");
+      if (referrer && referrer.x_user_id !== profile.id) referredBy = referrer.x_user_id;
+    }
+
     const initialScore = existingProfile?.score_calculated_at ? null : calculateInitialXScore(profile);
     const profileUpdate = {
       x_user_id: profile.id,
@@ -85,6 +99,7 @@ export async function GET(request: NextRequest) {
       last_x_connected_at: new Date().toISOString(),
       x_created_at: profile.created_at ?? null,
       x_metrics: profile.public_metrics ?? {},
+      ...(!existingProfile && referredBy ? { referred_by_x_user_id: referredBy } : {}),
       ...(initialScore ? { score: initialScore.score, score_breakdown: initialScore.breakdown, estimated_usdt: initialScore.estimated_usdt, estimated_trippy_tokens: initialScore.estimated_trippy_tokens, score_calculated_at: new Date().toISOString() } : {}),
     };
     const { error } = await supabase.from("trippy_profiles").upsert(profileUpdate, { onConflict: "x_user_id" });
