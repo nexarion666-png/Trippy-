@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentXUserId, SESSION_COOKIE } from "@/lib/auth-session";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import RewardsPanel from "./rewards-panel";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -53,6 +54,7 @@ export default async function DashboardPage() {
           <div className="mt-6 space-y-5">{rows.map(([label, key, cap]) => <div key={key}><div className="mb-2 flex justify-between gap-4 text-sm"><span className="font-semibold">{label}</span><span className="font-bold tabular-nums">{Number(breakdown[key] ?? 0)} / {cap.replace(" points", "")}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#eee7df]"><div className="h-full rounded-full bg-[#9a6847]" style={{ width: `${Math.min(100, Number(breakdown[key] ?? 0) / Number(cap.split(" ")[0]) * 100)}%` }} /></div></div>)}</div>
           <p className="mt-6 text-xs leading-5 text-[#8b7769]">Reward estimates are pending and are not a guarantee of payment. Final distribution depends on Trippy's published reward rules and available funding.</p>
         </section>
+        <RewardsPanel />
       </div>
       <style>{`@keyframes scoreReveal { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } } .score-reveal { animation: scoreReveal .9s cubic-bezier(.2,.8,.2,1) both; }`}</style>
     </main>
