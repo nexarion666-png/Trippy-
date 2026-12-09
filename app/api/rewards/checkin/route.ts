@@ -8,7 +8,11 @@ export async function POST() {
   const xUserId = await getCurrentXUserId();
   if (!xUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { data, error } = await getSupabaseAdmin()
+  const supabase = getSupabaseAdmin();
+  const { data: onboarding } = await supabase.from("trippy_profiles").select("onboarding_completed_at").eq("x_user_id", xUserId).maybeSingle();
+  if (!onboarding?.onboarding_completed_at) return NextResponse.json({ error: "Complete onboarding first." }, { status: 403 });
+
+  const { data, error } = await supabase
     .rpc("trippy_claim_daily_checkin", { p_x_user_id: xUserId })
     .single();
 
