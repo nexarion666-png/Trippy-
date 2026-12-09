@@ -17,7 +17,7 @@ export async function GET() {
       .select("usdt_balance, trippy_token_balance, daily_streak, last_daily_checkin")
       .eq("x_user_id", xUserId).maybeSingle(),
     supabase.from("trippy_quests")
-      .select("id, slug, title, description, reward_usdt, reward_trippy_tokens, verification_type, starts_at, ends_at")
+      .select("id, slug, title, description, task_url, reward_usdt, reward_trippy_tokens, verification_type, starts_at, ends_at")
       .eq("is_active", true).order("created_at", { ascending: true }),
     supabase.from("trippy_user_quests")
       .select("quest_id, status, proof_url, submitted_at")
