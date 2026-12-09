@@ -13,7 +13,7 @@ create unique index if not exists trippy_profiles_referral_code_uidx
   on public.trippy_profiles (referral_code);
 
 -- Make constraint creation safe if this migration was partially applied earlier.
-do $
+do $block$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -36,7 +36,7 @@ begin
       check (referred_by_x_user_id is null or referred_by_x_user_id <> x_user_id);
   end if;
 end;
-$;
+$block$;
 
 create or replace function public.trippy_generate_referral_code()
 returns trigger language plpgsql set search_path = public as $$
