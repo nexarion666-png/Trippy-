@@ -9,7 +9,7 @@ type RewardsData = {
   transactions: Array<{ id: string; amount_usdt: number | string; amount_trippy_tokens: number; status: string; description: string; created_at: string }>;
 };
 
-export default function RewardsPanel() {
+export default function RewardsPanel({ section = "all" }: { section?: "all" | "rewards" | "quests" }) {
   const [data, setData] = useState<RewardsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -59,6 +59,7 @@ export default function RewardsPanel() {
 
   return (
     <section className="mt-6 space-y-6">
+      {section !== "quests" && (
       <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><h2 className="text-xl font-black">Your rewards</h2><p className="mt-1 text-sm text-[#765b49]">Balances update when rewards are approved and credited.</p></div>
@@ -73,6 +74,8 @@ export default function RewardsPanel() {
         </> : null}
         {message && <p role="status" className="mt-4 text-sm font-semibold text-[#765b49]">{message}</p>}
       </div>
+      )}
+      {section !== "rewards" && (
       <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 sm:p-8">
         <h2 className="text-xl font-black">Quests</h2>
         <p className="mt-1 text-sm text-[#765b49]">Complete a quest and submit a proof link for review. Rewards are credited only after approval.</p>
@@ -88,10 +91,13 @@ export default function RewardsPanel() {
           </article>)}
         </div> : <p className="mt-5 rounded-2xl bg-[#f8f5f0] p-4 text-sm text-[#765b49]">There are no active quests yet. Check back soon.</p>}
       </div>
+      )}
+      {section !== "quests" && (
       <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 sm:p-8">
         <h2 className="text-xl font-black">Reward activity</h2>
         {data?.transactions.length ? <div className="mt-4 divide-y divide-[#2b1a12]/10">{data.transactions.map((item) => <div key={item.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><div><p className="font-bold">{item.description}</p><p className="text-xs text-[#8b7769]">{new Date(item.created_at).toLocaleString()} · {item.status}</p></div><p className="font-bold tabular-nums">${Number(item.amount_usdt).toFixed(2)} / {Number(item.amount_trippy_tokens).toLocaleString()} tokens</p></div>)}</div> : <p className="mt-3 text-sm text-[#765b49]">No reward transactions yet.</p>}
       </div>
+      )}
     </section>
   );
 }
