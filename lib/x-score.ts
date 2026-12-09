@@ -29,7 +29,7 @@ export function calculateInitialXScore(profile: XScoreMetrics) {
     posts: Math.round(logScore(posts, 5000, 150)),
     engagement: Math.round(logScore(likes, 10000, 250)),
     activityQuality: Math.round(
-      clamp(logScore(listed, 100, 100) + (following === 0 ? 0 : clamp((followers / following) * 25, 0, 100)), 200)
+      clamp(logScore(listed, 100, 100) + (following === 0 ? 0 : clamp((followers / following) * 25, 100)), 200)
     ),
   };
   const total = Math.min(1000, Object.values(breakdown).reduce((sum, points) => sum + points, 0));
