@@ -36,7 +36,10 @@ export async function POST(request: NextRequest) {
   }
   const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
   const title = typeof body.title === "string" ? body.title.trim() : "";
-  const description = typeof body.description === "string" ? body.description.trim() : "";\n  const taskUrl = typeof body.taskUrl === "string" ? body.taskUrl.trim() : "";\n  let parsedTaskUrl: URL | null = null;\n  if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const taskUrl = typeof body.taskUrl === "string" ? body.taskUrl.trim() : "";
+  let parsedTaskUrl: URL | null = null;
+  if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
   const verificationType = body.verificationType;
@@ -67,4 +70,26 @@ export async function POST(request: NextRequest) {
   }
   await recordAdminAction(admin, id ? "update_quest" : "create_quest", null, { quest_id: result.data.id, slug, is_active: values.is_active });
   return NextResponse.json({ quest: result.data });
+}
+
+
+export async function DELETE(request: NextRequest) {
+  const admin = await getCurrentTrippyAdmin();
+  if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
+  let body: { id?: unknown };
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+  const id = typeof body.id === "string" ? body.id : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return NextResponse.json({ error: "A valid quest ID is required." }, { status: 400 });
+  }
+  const db = getSupabaseAdmin();
+  const { data, error } = await db.from("trippy_quests").delete().eq("id", id).select("id,slug,title").maybeSingle();
+  if (error || !data) {
+    console.error("Admin quest delete failed:", error);
+    return NextResponse.json({ error: "Unable to delete this quest. It may no longer exist." }, { status: 400 });
+  }
+  await recordAdminAction(admin, "delete_quest", null, { quest_id: data.id, slug: data.slug, title: data.title });
+  return NextResponse.json({ deleted: true, questId: data.id });
 }
