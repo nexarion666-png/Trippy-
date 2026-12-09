@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentTrippyAdmin, recordAdminAction } from "@/lib/admin-auth";
 import AdminUserControls from "./admin-user-controls";
+import AdminQuestControls from "./admin-quest-controls";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
@@ -41,6 +42,7 @@ export default async function AdminPage() {
           <div className="rounded-2xl bg-[#2b1a12] px-5 py-3 text-white"><p className="text-xs text-white/60">Signed in as</p><p className="font-bold">@{admin.x_username}</p><p className="text-[10px] font-bold uppercase tracking-wider text-[#d1a77c]">Super Admin</p></div>
         </header>
         <AdminUserControls />
+        <AdminQuestControls />
         <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Total registered", number(userCount.count), "All Trippy profiles"],
