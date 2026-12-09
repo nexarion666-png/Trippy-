@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Quest = { id: string; title: string; description: string; reward_usdt: number | string; reward_trippy_tokens: number; user_status: string; proof_url: string | null };
+type Quest = { id: string; title: string; description: string; task_url: string | null; reward_usdt: number | string; reward_trippy_tokens: number; user_status: string; proof_url: string | null };
 type RewardsData = {
   balances: { usdt_balance: number | string; trippy_token_balance: number; daily_streak: number; last_daily_checkin: string | null };
   quests: Quest[];
@@ -81,7 +81,7 @@ export default function RewardsPanel({ section = "all" }: { section?: "all" | "r
         <p className="mt-1 text-sm text-[#765b49]">Complete a quest and submit a proof link for review. Rewards are credited only after approval.</p>
         {loading ? <p className="mt-5 text-sm text-[#765b49]">Loading quests…</p> : data?.quests.length ? <div className="mt-5 space-y-4">
           {data.quests.map((quest) => <article key={quest.id} className="rounded-2xl border border-[#2b1a12]/10 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{quest.title}</h3><p className="mt-1 text-sm text-[#765b49]">{quest.description}</p></div><span className="rounded-full bg-[#f5eee7] px-3 py-1 text-xs font-bold capitalize">{quest.user_status}</span></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{quest.title}</h3><p className="mt-1 text-sm text-[#765b49]">{quest.description}</p>{quest.task_url&&<a href={quest.task_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-xl bg-[#f5eee7] px-4 py-2 text-sm font-bold text-[#9a6847]">Open task ↗</a>}</div><span className="rounded-full bg-[#f5eee7] px-3 py-1 text-xs font-bold capitalize">{quest.user_status}</span></div>
             <p className="mt-3 text-xs font-semibold text-[#765b49]">Reward: ${Number(quest.reward_usdt).toFixed(2)} USDT + {Number(quest.reward_trippy_tokens).toLocaleString()} $TRIPPY</p>
             {["available", "rejected"].includes(quest.user_status) && <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <input value={proofs[quest.id] ?? ""} onChange={(event) => setProofs((current) => ({ ...current, [quest.id]: event.target.value }))} placeholder="Paste your proof link (https://…)" className="min-w-0 flex-1 rounded-xl border border-[#2b1a12]/15 px-4 py-3 text-sm outline-none focus:border-[#9a6847]" />
