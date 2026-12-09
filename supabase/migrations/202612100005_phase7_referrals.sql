@@ -165,3 +165,37 @@ drop trigger if exists trippy_profile_onboarding_referral on public.trippy_profi
 create trigger trippy_profile_onboarding_referral
 after update of onboarding_completed_at on public.trippy_profiles
 for each row execute procedure public.trippy_onboarding_referral_trigger();
+
+-- When reward amounts are configured later, process referrals that already qualified.
+create or replace function public.trippy_apply_referral_settings()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_referred record;
+begin
+  if (new.reward_usdt, new.reward_trippy_tokens)
+     is distinct from
+     (old.reward_usdt, old.reward_trippy_tokens)
+     and (coalesce(new.reward_usdt, 0) > 0 or coalesce(new.reward_trippy_tokens, 0) > 0) then
+    for v_referred in
+      select r.referred_x_user_id
+        from public.trippy_referrals r
+       where r.status = 'qualified'
+    loop
+      perform public.trippy_process_referral(v_referred.referred_x_user_id);
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trippy_referral_settings_apply on public.trippy_referral_settings;
+create trigger trippy_referral_settings_apply
+after update of reward_usdt, reward_trippy_tokens on public.trippy_referral_settings
+for each row execute procedure public.trippy_apply_referral_settings();
+
+revoke all on function public.trippy_apply_referral_settings() from public, anon, authenticated;
+grant execute on function public.trippy_apply_referral_settings() to service_role;
