@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 
 type AdminUser = {
   x_user_id: string;
@@ -24,7 +25,7 @@ export default function AdminUserControls() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  async function searchUsers(event?: React.FormEvent) {
+  async function searchUsers(event?: FormEvent) {
     event?.preventDefault();
     setBusy(true); setNotice("");
     try {
