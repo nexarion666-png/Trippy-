@@ -7,8 +7,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "NEXT_PUBLIC_SUPABASE_URL": "https://xielqaycdhxewvztklke.supabase.co",
+    "NEXT_PUBLIC_SITE_URL": "https://trippy.trippyofficial.workers.dev",
     "X_CLIENT_ID": "SmYxdjQyaHhnZ0pjbWpGajFFSF86MTpjaQ",
-    "X_REDIRECT_URI": "https://trippy.nexarion888.workers.dev/api/auth/x/callback"
+    "X_REDIRECT_URI": "https://trippy.trippyofficial.workers.dev/api/auth/x/callback"
   },
   "assets": {
     "directory": ".open-next/assets",
