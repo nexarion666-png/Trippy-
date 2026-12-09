@@ -114,14 +114,17 @@ export async function GET(request: NextRequest) {
       .eq("x_username", normalizedUsername)
       .eq("is_active", true)
       .maybeSingle();
-    if (adminLookupError) throw new Error("Could not verify Trippy admin access.");
-    if (adminEntry && (!adminEntry.x_user_id || adminEntry.x_user_id === profile.id)) {
+    if (adminLookupError) {
+      // Keep ordinary X sign-in available while the Phase 8 migration is being applied.
+      console.error("Trippy admin allowlist lookup unavailable:", adminLookupError);
+    }
+    if (!adminLookupError && adminEntry && (!adminEntry.x_user_id || adminEntry.x_user_id === profile.id)) {
       const { error: adminBindError } = await supabase
         .from("trippy_admin_allowlist")
         .update({ x_user_id: profile.id, bound_at: new Date().toISOString() })
         .eq("x_username", normalizedUsername)
         .or(`x_user_id.is.null,x_user_id.eq.${profile.id}`);
-      if (adminBindError) throw new Error("Could not securely bind the Trippy admin account.");
+      if (adminBindError) console.error("Trippy admin account binding failed:", adminBindError);
     }
 
     const session = await createSession(profile.id);
