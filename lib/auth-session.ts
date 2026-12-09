@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const SESSION_COOKIE = "trippy_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -40,7 +41,14 @@ export async function getCurrentXUserId() {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    return (await readSession(token)).xUserId;
+    const { xUserId } = await readSession(token);
+    const { data: profile, error } = await getSupabaseAdmin()
+      .from("trippy_profiles")
+      .select("is_suspended")
+      .eq("x_user_id", xUserId)
+      .maybeSingle();
+    if (error || !profile || profile.is_suspended) return null;
+    return xUserId;
   } catch {
     return null;
   }
