@@ -5,6 +5,11 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://xielqaycdhxewvztklke.supabase.co",
+    "X_CLIENT_ID": "SmYxdjQyaHhnZ0pjbWpGajFFSF86MTpjaQ",
+    "X_REDIRECT_URI": "https://trippy.nexarion888.workers.dev/api/auth/x/callback"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
