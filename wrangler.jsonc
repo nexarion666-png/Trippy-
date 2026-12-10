@@ -5,7 +5,7 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": {
+  "ai": { "binding": "AI" },\n  "vars": {
     "NEXT_PUBLIC_SUPABASE_URL": "https://xielqaycdhxewvztklke.supabase.co",
     "NEXT_PUBLIC_SITE_URL": "https://trippy.trippyofficial.workers.dev",
     "X_CLIENT_ID": "SmYxdjQyaHhnZ0pjbWpGajFFSF86MTpjaQ",
