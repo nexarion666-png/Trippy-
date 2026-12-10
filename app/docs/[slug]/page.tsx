@@ -194,7 +194,7 @@ export default async function DocumentationTopicPage({ params }: { params: Promi
  const index = topics.findIndex((item) => item.slug === slug);
  const previous = topics[index - 1];
  const next = topics[index + 1];
- return <main className="min-h-screen bg-[#f8f5f0]">
+ return <main className="trippy-forest-page min-h-screen">
   <SiteHeader/>
   <article className="mx-auto max-w-4xl px-5 pb-20 pt-8">
    <Link href="/docs" className="inline-flex items-center gap-2 text-sm font-bold text-teak-600 hover:text-teak-950"><ArrowLeft size={16}/> All documentation topics</Link>
