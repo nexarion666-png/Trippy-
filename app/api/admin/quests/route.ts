@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   const admin = await getCurrentTrippyAdmin();
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
   let body: {
-    id?: unknown; slug?: unknown; title?: unknown; description?: unknown; taskUrl?: unknown;
+    id?: unknown; taskType?: unknown; slug?: unknown; title?: unknown; description?: unknown; taskUrl?: unknown;
     rewardUsdt?: unknown; rewardTokens?: unknown; verificationType?: unknown;
     isActive?: unknown; startsAt?: unknown; endsAt?: unknown;
   };
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
-  const verificationType = "system";
+  const verificationType = "system";\n  const taskType = ["like", "repost", "follow", "comment", "website"].includes(String(body.taskType)) ? String(body.taskType) : "like";
   const startsAt = body.startsAt ? new Date(String(body.startsAt)) : null;
   const endsAt = body.endsAt ? new Date(String(body.endsAt)) : null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || title.length < 3 || title.length > 100 ||
@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
       tokens > 1000000000000 ||
       (startsAt && Number.isNaN(startsAt.getTime())) || (endsAt && Number.isNaN(endsAt.getTime())) ||
       (startsAt && endsAt && endsAt <= startsAt)) {
-    return NextResponse.json({ error: "Check the quest title, slug, description, rewards, verification type and dates." }, { status: 400 });
+    return NextResponse.json({ error: "Check the quest type, title, slug, description, rewards and dates." }, { status: 400 });
   }
   const db = getSupabaseAdmin();
   const values = {
-    slug, title, description, task_url: taskUrl || null, reward_usdt: usdt, reward_trippy_tokens: tokens,
+    slug, title, description, task_type: taskType, task_url: taskUrl || null, reward_usdt: usdt, reward_trippy_tokens: tokens,
     verification_type: verificationType, is_active: body.isActive === true,
     starts_at: startsAt?.toISOString() ?? null, ends_at: endsAt?.toISOString() ?? null,
     updated_at: new Date().toISOString()
