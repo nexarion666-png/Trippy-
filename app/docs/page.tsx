@@ -15,7 +15,7 @@ const topics = [
 ];
 
 export default function DocsPage() {
- return <main className="min-h-screen bg-[#f8f5f0]">
+ return <main className="trippy-forest-page min-h-screen">
   <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
    <Link href="/" aria-label="Trippy home" className="inline-flex items-center gap-3"><img src="/trippy-emblem.svg" alt="" className="h-10 w-10 rounded-full"/><span><span className="block text-lg font-black tracking-[.17em] text-teak-950">TRIPPY</span><span className="block text-[9px] font-bold tracking-[.35em] text-teak-600">A I R D R O P</span></span></Link>
    <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-bold text-teak-700 hover:text-teak-950"><ArrowLeft size={16}/> Dashboard</Link>
