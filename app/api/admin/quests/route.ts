@@ -37,11 +37,11 @@ export async function POST(request: NextRequest) {
   if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
-  const verificationType = typeof body.verificationType === "string" ? body.verificationType : "system";
+  const verificationType = "system";
   const startsAt = body.startsAt ? new Date(String(body.startsAt)) : null;
   const endsAt = body.endsAt ? new Date(String(body.endsAt)) : null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || title.length < 3 || title.length > 100 ||
-      description.length < 5 || description.length > 2000 || !["system", "x_like", "x_follow"].includes(verificationType) || (taskUrl.length > 2048) || (taskUrl && (!parsedTaskUrl || parsedTaskUrl.protocol !== "https:")) || !Number.isFinite(usdt) ||
+      description.length < 5 || description.length > 2000 || (taskUrl.length > 2048) || (taskUrl && (!parsedTaskUrl || parsedTaskUrl.protocol !== "https:")) || !Number.isFinite(usdt) ||
       usdt < 0 || usdt > 1000000 || !Number.isSafeInteger(tokens) || tokens < 0 ||
       tokens > 1000000000000 ||
       (startsAt && Number.isNaN(startsAt.getTime())) || (endsAt && Number.isNaN(endsAt.getTime())) ||
