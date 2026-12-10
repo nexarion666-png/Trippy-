@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
   if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
-  const verificationType = "system";\n  const taskType = ["like", "repost", "follow", "comment", "website"].includes(String(body.taskType)) ? String(body.taskType) : "like";
+  const verificationType = "system";
+  const taskType = ["like", "repost", "follow", "comment", "website"].includes(String(body.taskType)) ? String(body.taskType) : "like";
   const startsAt = body.startsAt ? new Date(String(body.startsAt)) : null;
   const endsAt = body.endsAt ? new Date(String(body.endsAt)) : null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || title.length < 3 || title.length > 100 ||
