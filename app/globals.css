@@ -12,3 +12,47 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .grain { background-image: radial-gradient(rgba(255,255,255,.08) .7px, transparent .7px); background-size: 5px 5px; }
 .hero-glow { background: radial-gradient(ellipse at 70% 35%, rgba(185,133,88,.28), transparent 48%), linear-gradient(135deg, #2b1a12 0%, #422719 55%, #5c3828 100%); }
 .wood-line { background: linear-gradient(90deg, transparent, rgba(185,133,88,.7), transparent); height: 1px; }
+
+
+/* Scoped forest styling: only elements carrying these classes are affected. */
+.trippy-forest-page {
+  color: #f5e8c9 !important;
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(126,161,79,.28), transparent 34%),
+    radial-gradient(ellipse at 90% 18%, rgba(207,173,96,.13), transparent 30%),
+    radial-gradient(ellipse at 50% 90%, rgba(26,83,43,.55), transparent 48%),
+    linear-gradient(145deg,#0a2014 0%,#173923 52%,#0b2115 100%) !important;
+}
+.trippy-forest-page:before {
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.25;
+  background:radial-gradient(ellipse at 4% 10%,#78934b 0 1px,transparent 3px),
+    radial-gradient(ellipse at 94% 28%,#c9a75d 0 1px,transparent 3px),
+    repeating-linear-gradient(76deg,transparent 0 95px,rgba(3,15,8,.28) 97px 101px,transparent 103px 170px);
+}
+.trippy-forest-page > * { position:relative; z-index:1; }
+.trippy-forest-page .trippy-wood-panel {
+  color:#f6e8c9 !important;
+  background:repeating-linear-gradient(2deg,rgba(255,255,255,.045) 0 2px,transparent 2px 13px),linear-gradient(145deg,#68482c,#352316 60%,#50311e) !important;
+  border:4px solid #987044 !important;
+  box-shadow:inset 0 0 0 2px rgba(238,204,143,.2),0 10px 22px rgba(0,0,0,.34) !important;
+}
+.trippy-forest-page .trippy-parchment {
+  color:#49321d !important;
+  background:repeating-linear-gradient(2deg,rgba(126,88,43,.055) 0 1px,transparent 1px 7px),linear-gradient(135deg,#f1e2c2,#d9bd8c) !important;
+  border:4px solid #745032 !important;
+  box-shadow:inset 0 0 0 2px rgba(255,247,218,.45),0 8px 0 rgba(18,12,7,.28),0 13px 22px rgba(0,0,0,.24) !important;
+}
+.trippy-forest-page .trippy-parchment p,
+.trippy-forest-page .trippy-parchment span { color:#49321d; }
+.trippy-forest-page .trippy-parchment h2 { color:#49321d; }
+.trippy-forest-page .trippy-gold { color:#e5c27b !important; }
+.trippy-forest-nav {
+  background:repeating-linear-gradient(1deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px),linear-gradient(180deg,#69492d,#352115) !important;
+  border-top:4px solid #a27a4d !important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.42) !important;
+}
+.trippy-forest-nav a[aria-current="page"] {
+  background:linear-gradient(145deg,#e4c784,#a8793f) !important;color:#302012 !important;
+  box-shadow:inset 0 0 0 2px rgba(255,238,184,.4),0 3px 9px rgba(0,0,0,.25);
+}
+.trippy-forest-nav a:not([aria-current="page"]) { color:#ead5a5 !important; }
