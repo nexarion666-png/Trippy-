@@ -117,3 +117,31 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .trippy-forest-page button:focus-visible,.trippy-forest-page a:focus-visible {
   outline:2px solid #e5c27b;outline-offset:3px;
 }
+
+
+/* Documentation readability: dark ink on parchment cards, high-contrast guide headings. */
+.trippy-forest-page .bg-white,
+.trippy-forest-page [class~="bg-white"] { color:#382516 !important; }
+.trippy-forest-page .bg-white h1,
+.trippy-forest-page .bg-white h2,
+.trippy-forest-page .bg-white h3,
+.trippy-forest-page .bg-white p,
+.trippy-forest-page .bg-white li,
+.trippy-forest-page .bg-white span,
+.trippy-forest-page .bg-white a,
+.trippy-forest-page [class~="bg-white"] h1,
+.trippy-forest-page [class~="bg-white"] h2,
+.trippy-forest-page [class~="bg-white"] h3,
+.trippy-forest-page [class~="bg-white"] p,
+.trippy-forest-page [class~="bg-white"] li,
+.trippy-forest-page [class~="bg-white"] span,
+.trippy-forest-page [class~="bg-white"] a { color:#49321d !important; }
+.trippy-forest-page .bg-white .text-teak-400,
+.trippy-forest-page .bg-white .text-teak-500 { color:#76512f !important; }
+.trippy-forest-page .bg-teak-950 { background:linear-gradient(145deg,#68472c,#302015) !important; }
+.trippy-forest-page .bg-teak-950 h1,
+.trippy-forest-page .bg-teak-950 p,
+.trippy-forest-page .bg-teak-950 span { color:#fff0ce !important; }
+.trippy-forest-page .text-teak-100,
+.trippy-forest-page .text-teak-200 { color:#fff0ce !important; }
+.trippy-forest-page article > a:first-child { color:#f0d18d !important; }
