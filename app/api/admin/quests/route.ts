@@ -9,18 +9,13 @@ export async function GET() {
   const admin = await getCurrentTrippyAdmin();
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
   const db = getSupabaseAdmin();
-  const [quests, submissions] = await Promise.all([
-    db.from("trippy_quests").select("*").order("created_at", { ascending: false }).limit(100),
-    db.from("trippy_user_quests")
-      .select("id,x_user_id,quest_id,status,proof_url,submitted_at,created_at,trippy_profiles(x_username),trippy_quests(title,reward_usdt,reward_trippy_tokens)")
-      .eq("status", "submitted").order("submitted_at", { ascending: true }).limit(100)
-  ]);
-  if (quests.error || submissions.error) {
-    console.error("Admin quest data load failed:", quests.error || submissions.error);
+  const { data: quests, error } = await db.from("trippy_quests").select("*").order("created_at", { ascending: false }).limit(100);
+  if (error) {
+    console.error("Admin quest data load failed:", error);
     return NextResponse.json({ error: "Unable to load quest administration data." }, { status: 500 });
   }
   await recordAdminAction(admin, "view_quest_management");
-  return NextResponse.json({ quests: quests.data ?? [], submissions: submissions.data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ quests: quests ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest) {
