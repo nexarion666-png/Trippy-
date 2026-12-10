@@ -9,7 +9,7 @@ export default function AdminQuestControls() {
  const [quests,setQuests]=useState<Quest[]>([]);
  const [editingId,setEditingId]=useState("");
  const [slug,setSlug]=useState(""); const [title,setTitle]=useState(""); const [description,setDescription]=useState(""); const [taskUrl,setTaskUrl]=useState("");
- const [rewardUsdt,setRewardUsdt]=useState("0"); const [rewardTokens,setRewardTokens]=useState("0"); const [verificationType,setVerificationType]=useState<"system"|"x_like"|"x_follow">("system");
+ const [rewardUsdt,setRewardUsdt]=useState("0"); const [rewardTokens,setRewardTokens]=useState("0");
  const [isActive,setIsActive]=useState(false);
  const [startsAt,setStartsAt]=useState(""); const [endsAt,setEndsAt]=useState("");
  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState("");
@@ -19,10 +19,10 @@ export default function AdminQuestControls() {
   try { const r=await fetch("/api/admin/quests",{cache:"no-store"}); const p=await r.json(); if(!r.ok) throw new Error(p.error||"Unable to load quests."); setQuests(p.quests??[]); }
   catch(e){setNotice(e instanceof Error?e.message:"Unable to load quests.");} finally{setBusy(false);}
  }
- function edit(q:Quest){setEditingId(q.id);setSlug(q.slug);setTitle(q.title);setDescription(q.description);setTaskUrl(q.task_url??"");setRewardUsdt(String(q.reward_usdt));setRewardTokens(String(q.reward_trippy_tokens));setVerificationType(q.verification_type==="x_like"||q.verification_type==="x_follow"?q.verification_type:"system");setIsActive(q.is_active);setStartsAt(q.starts_at?q.starts_at.slice(0,16):"");setEndsAt(q.ends_at?q.ends_at.slice(0,16):"");}
- function clear(){setEditingId("");setSlug("");setTitle("");setDescription("");setTaskUrl("");setRewardUsdt("0");setRewardTokens("0");setVerificationType("system");setIsActive(false);setStartsAt("");setEndsAt("");}
+ function edit(q:Quest){setEditingId(q.id);setSlug(q.slug);setTitle(q.title);setDescription(q.description);setTaskUrl(q.task_url??"");setRewardUsdt(String(q.reward_usdt));setRewardTokens(String(q.reward_trippy_tokens));setIsActive(q.is_active);setStartsAt(q.starts_at?q.starts_at.slice(0,16):"");setEndsAt(q.ends_at?q.ends_at.slice(0,16):"");}
+ function clear(){setEditingId("");setSlug("");setTitle("");setDescription("");setTaskUrl("");setRewardUsdt("0");setRewardTokens("0");setIsActive(false);setStartsAt("");setEndsAt("");}
  async function save(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");try{
-  const r=await fetch("/api/admin/quests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:editingId||undefined,slug,title,description,taskUrl,rewardUsdt:Number(rewardUsdt),rewardTokens:Number(rewardTokens),verificationType,isActive,startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null})});
+  const r=await fetch("/api/admin/quests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:editingId||undefined,slug,title,description,taskUrl,rewardUsdt:Number(rewardUsdt),rewardTokens:Number(rewardTokens),verificationType:"system",isActive,startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null})});
   const p=await r.json();if(!r.ok)throw new Error(p.error||"Unable to save quest.");setNotice(editingId?"Quest updated.":"Quest created.");clear();await load();
  }catch(e){setNotice(e instanceof Error?e.message:"Unable to save quest.");}finally{setBusy(false);}}
  async function deleteQuest(q:Quest){
@@ -36,7 +36,7 @@ export default function AdminQuestControls() {
   }catch(e){setNotice(e instanceof Error?e.message:"Unable to delete quest.");}finally{setBusy(false);}
  }
  return <section className="mt-8 rounded-3xl border border-[#2b1a12]/10 bg-white p-5 sm:p-7">
-  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">Quest management</h2><p className="mt-1 text-sm text-[#765b49]">Create and edit quests, set rewards, publish or pause quests. Choose automatic X Like/Follow checks where supported, or self-confirmation for other tasks.</p></div><button type="button" onClick={load} disabled={busy} className="rounded-xl border px-4 py-2 text-sm font-bold">{busy?"Loading…":"Load quest data"}</button></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">Quest management</h2><p className="mt-1 text-sm text-[#765b49]">Create and edit quests, set rewards, publish or pause quests. All quests use the same completion confirmation. Users open the task link, tap Done, and confirm completion.</p></div><button type="button" onClick={load} disabled={busy} className="rounded-xl border px-4 py-2 text-sm font-bold">{busy?"Loading…":"Load quest data"}</button></div>
   {notice&&<p role="status" className="mt-3 rounded-xl bg-[#f8f5f0] p-3 text-sm">{notice}</p>}
   <div className="mt-5 grid gap-5 lg:grid-cols-2">
    <form onSubmit={save} className="space-y-3 rounded-2xl bg-[#f8f5f0] p-4">
