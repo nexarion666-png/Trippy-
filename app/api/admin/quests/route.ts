@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   if (!admin) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
   let body: {
     id?: unknown; slug?: unknown; title?: unknown; description?: unknown; taskUrl?: unknown;
-    rewardUsdt?: unknown; rewardTokens?: unknown;
+    rewardUsdt?: unknown; rewardTokens?: unknown; verificationType?: unknown;
     isActive?: unknown; startsAt?: unknown; endsAt?: unknown;
   };
   try { body = await request.json(); } catch {
@@ -37,10 +37,11 @@ export async function POST(request: NextRequest) {
   if (taskUrl) { try { parsedTaskUrl = new URL(taskUrl); } catch { /* validated below */ } }
   const usdt = Number(body.rewardUsdt);
   const tokens = Number(body.rewardTokens);
+  const verificationType = typeof body.verificationType === "string" ? body.verificationType : "system";
   const startsAt = body.startsAt ? new Date(String(body.startsAt)) : null;
   const endsAt = body.endsAt ? new Date(String(body.endsAt)) : null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || title.length < 3 || title.length > 100 ||
-      description.length < 5 || description.length > 2000 || (taskUrl.length > 2048) || (taskUrl && (!parsedTaskUrl || parsedTaskUrl.protocol !== "https:")) || !Number.isFinite(usdt) ||
+      description.length < 5 || description.length > 2000 || !["system", "x_like", "x_follow"].includes(verificationType) || (taskUrl.length > 2048) || (taskUrl && (!parsedTaskUrl || parsedTaskUrl.protocol !== "https:")) || !Number.isFinite(usdt) ||
       usdt < 0 || usdt > 1000000 || !Number.isSafeInteger(tokens) || tokens < 0 ||
       tokens > 1000000000000 ||
       (startsAt && Number.isNaN(startsAt.getTime())) || (endsAt && Number.isNaN(endsAt.getTime())) ||
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
   const db = getSupabaseAdmin();
   const values = {
     slug, title, description, task_url: taskUrl || null, reward_usdt: usdt, reward_trippy_tokens: tokens,
-    verification_type: "system", is_active: body.isActive === true,
+    verification_type: verificationType, is_active: body.isActive === true,
     starts_at: startsAt?.toISOString() ?? null, ends_at: endsAt?.toISOString() ?? null,
     updated_at: new Date().toISOString()
   };
