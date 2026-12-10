@@ -111,10 +111,42 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "For an X Follow quest, use the target account's profile link." }, { status: 400 });
       }
       const lookupResponse = await fetch(`https://api.x.com/2/users/by/username/${encodeURIComponent(username)}`, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
-      const lookup = await lookupResponse.json().catch(() => ({})) as { data?: { id?: string } };
-      if (!lookupResponse.ok) throw new Error(lookupResponse.status === 401 || lookupResponse.status === 403 ? "X did not authorize this check. Reconnect X and approve the Like and Follow permissions. If it continues, your X API plan may not include this endpoint." : "X could not look up the target account. Please try again later.");
+      const lookup = await lookupResponse.json().catch(() => ({})) as {
+        data?: { id?: string };
+        errors?: Array<{ detail?: string; title?: string; message?: string }>;
+        title?: string;
+        detail?: string;
+        error?: string;
+      };
+      if (!lookupResponse.ok) {
+        console.error("X target account lookup failed:", {
+          status: lookupResponse.status,
+          username,
+          body: lookup,
+        });
+        if (lookupResponse.status === 401 || lookupResponse.status === 403) {
+          throw new Error("X denied the account lookup. Reconnect X and approve the requested permissions. If it continues, check that your X Developer app has access to the User Lookup endpoint.");
+        }
+        if (lookupResponse.status === 404) {
+          throw new Error(`X could not find @${username}. Check that the task link points to the correct, public X username.`);
+        }
+        if (lookupResponse.status === 429) {
+          throw new Error("X has rate-limited account lookup. Wait a little and try again.");
+        }
+        if (lookupResponse.status === 402) {
+          throw new Error("X has blocked the lookup because the Developer account may have reached its usage or credit limit. Check the X Developer Console billing and usage.");
+        }
+        if (lookupResponse.status >= 500) {
+          throw new Error("X's account lookup service is temporarily unavailable. Please try again shortly.");
+        }
+        const detail = lookup.errors?.[0]?.detail ?? lookup.errors?.[0]?.title ?? lookup.detail ?? lookup.error ?? lookup.title;
+        throw new Error(detail ? `X account lookup failed: ${detail}` : `X account lookup failed (HTTP ${lookupResponse.status}). Check the task link and X API access.`);
+      }
       const targetId = lookup.data?.id;
-      if (!targetId) return NextResponse.json({ error: "Could not find the X account in the task link." }, { status: 400 });
+      if (!targetId) {
+        const detail = lookup.errors?.[0]?.detail ?? lookup.errors?.[0]?.title;
+        throw new Error(detail ? `X could not resolve @${username}: ${detail}` : `X returned no account ID for @${username}. Check the task link.`);
+      }
       verified = await containsId(`https://api.x.com/2/users/${encodeURIComponent(xUserId)}/following`, accessToken, targetId, 1000);
     }
 
