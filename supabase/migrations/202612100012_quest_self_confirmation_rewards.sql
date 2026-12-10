@@ -1,4 +1,12 @@
+-- Ensure every quest can store its own destination link (also includes the earlier task-link migration).
+alter table public.trippy_quests add column if not exists task_url text;
+alter table public.trippy_quests drop constraint if exists trippy_quests_task_url_https_check;
+alter table public.trippy_quests add constraint trippy_quests_task_url_https_check
+  check (task_url is null or (length(task_url) <= 2048 and task_url ~ '^https://[^[:space:]]+$'));
+
+-- Onboarding-style quest link-open tracking and explicit self-confirmation.
 alter table public.trippy_user_quests add column if not exists opened_at timestamptz;
+
 create or replace function public.trippy_complete_quest(p_x_user_id text,p_quest_id uuid)
 returns table(completed boolean,credited_usdt numeric,credited_trippy_tokens bigint,balance_usdt numeric,balance_trippy_tokens bigint)
 language plpgsql security definer set search_path=public as $$
