@@ -29,7 +29,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
     radial-gradient(ellipse at 94% 28%,#c9a75d 0 1px,transparent 3px),
     repeating-linear-gradient(76deg,transparent 0 95px,rgba(3,15,8,.28) 97px 101px,transparent 103px 170px);
 }
-.trippy-forest-page > * { position:relative; z-index:1; }
+.trippy-forest-page { position:relative; isolation:isolate; }
+.trippy-forest-page > *:not(nav):not(details) { position:relative; z-index:1; }
+.trippy-forest-page > details { position:fixed !important; z-index:60 !important; top:1rem !important; right:1.25rem !important; }
+.trippy-forest-page > nav { position:fixed !important; z-index:50 !important; inset-inline:0 !important; bottom:0 !important; top:auto !important; }
 .trippy-forest-page .trippy-wood-panel {
   color:#f6e8c9 !important;
   background:repeating-linear-gradient(2deg,rgba(255,255,255,.045) 0 2px,transparent 2px 13px),linear-gradient(145deg,#68482c,#352316 60%,#50311e) !important;
