@@ -41,7 +41,9 @@ export async function GET() {
     quests: activeQuests.map((quest) => ({
       ...quest,
       user_status: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.status ?? "available",
-      opened_at: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.opened_at ?? null,\n      proof_type: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.proof_type ?? null,\n      submitted_at: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.submitted_at ?? null
+      opened_at: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.opened_at ?? null,
+      proof_type: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.proof_type ?? null,
+      submitted_at: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.submitted_at ?? null
     })),
     transactions: ledgerResult.data ?? []
   }, { headers: { "Cache-Control": "private, no-store" } });
