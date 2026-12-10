@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentTrippyAdmin, recordAdminAction } from "@/lib/admin-auth";
 import AdminUserControls from "./admin-user-controls";
-import AdminQuestControls from "./admin-quest-controls";\nimport AdminQuestSubmissions from "./admin-quest-submissions";
+import AdminQuestControls from "./admin-quest-controls";
+import AdminQuestSubmissions from "./admin-quest-submissions";
 import AdminRewardSettings from "./admin-reward-settings";
 import AdminOnboardingControls from "./admin-onboarding-controls";
 import AdminAccessControls from "./admin-access-controls";
@@ -46,7 +47,8 @@ export default async function AdminPage() {
           <div className="rounded-2xl bg-[#2b1a12] px-5 py-3 text-white"><p className="text-xs text-white/60">Signed in as</p><p className="font-bold">@{admin.x_username}</p><p className="text-[10px] font-bold uppercase tracking-wider text-[#d1a77c]">Super Admin</p></div>
         </header>
         <AdminUserControls />
-        <AdminQuestControls />\n        <AdminQuestSubmissions />
+        <AdminQuestControls />
+        <AdminQuestSubmissions />
         <AdminRewardSettings />
         <AdminOnboardingControls />
         <AdminAccessControls />
