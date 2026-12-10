@@ -12,6 +12,25 @@ type AiBinding = {
 };
 
 const MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+
+let modelLicenseAccepted = false;
+let modelLicenseAcceptance: Promise<void> | null = null;
+
+async function ensureModelLicenseAccepted(ai: AiBinding): Promise<void> {
+  if (modelLicenseAccepted) return;
+  if (!modelLicenseAcceptance) {
+    modelLicenseAcceptance = (async () => {
+      await ai.run(MODEL, { prompt: "agree" });
+      modelLicenseAccepted = true;
+    })();
+  }
+  try {
+    await modelLicenseAcceptance;
+  } catch (error) {
+    modelLicenseAcceptance = null;
+    throw error;
+  }
+}
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -94,6 +113,7 @@ export async function POST(request: NextRequest) {
       aiReviewNote = "AI verification is unavailable; sent to admin review.";
     } else {
       try {
+        await ensureModelLicenseAccepted(ai);
         const imageData = `data:${file.type};base64,${bytes.toString("base64")}`;
         const taskName = ({ like: "Like", repost: "Repost", follow: "Follow", website: "website task" } as Record<string, string>)[quest.task_type] ?? "task";
         const prompt = [
@@ -122,7 +142,7 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         console.error("Workers AI quest screenshot check failed:", error);
         aiReviewStatus = "unavailable";
-        aiReviewNote = "AI could not process this screenshot (possibly daily allowance reached); sent to admin review.";
+        aiReviewNote = "Workers AI could not process this screenshot; sent to admin review.";
       }
     }
   }
