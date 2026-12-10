@@ -32,7 +32,6 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[.17em]">TRIPPY</Link>
-          <span className="rounded-full bg-green-100 px-4 py-2 text-xs font-bold text-green-800">X CONNECTED</span>
         </header>
         <section className="mt-10 rounded-[2rem] bg-[#2b1a12] p-7 text-white shadow-xl sm:p-10">
           <div className="flex items-center gap-4">
