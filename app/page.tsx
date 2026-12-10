@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentXUserId } from "@/lib/auth-session";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, Users, Zap, Menu } from "lucide-react";
 
 const steps = [
@@ -14,7 +17,18 @@ function Brand({large=false}:{large?:boolean}) {
   </Link>;
 }
 
-export default function Home() {
+export default async function Home() {
+  // Returning members with a valid X session should bypass the public welcome page.
+  const xUserId = await getCurrentXUserId();
+  if (xUserId) {
+    const { data: profile } = await getSupabaseAdmin()
+      .from("trippy_profiles")
+      .select("onboarding_completed_at")
+      .eq("x_user_id", xUserId)
+      .maybeSingle();
+    if (profile) redirect(profile.onboarding_completed_at ? "/dashboard" : "/onboarding");
+  }
+
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
