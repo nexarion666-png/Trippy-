@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { isXOAuthConfigured } from "@/lib/x-oauth";
+import { redirect } from "next/navigation";
+import { getCurrentXUserId } from "@/lib/auth-session";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 const messages: Record<string,string> = {
   auth_not_configured: "X sign-in is not configured yet. The developer app and server secrets must be added first.",
@@ -11,6 +14,15 @@ const messages: Record<string,string> = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; success?: string }> }) {
   const params = await searchParams;
+  const xUserId = await getCurrentXUserId();
+  if (xUserId) {
+    const { data: profile } = await getSupabaseAdmin()
+      .from("trippy_profiles")
+      .select("onboarding_completed_at")
+      .eq("x_user_id", xUserId)
+      .maybeSingle();
+    if (profile) redirect(profile.onboarding_completed_at ? "/dashboard" : "/onboarding");
+  }
   const configured = isXOAuthConfigured();
   const message = params.error ? messages[params.error] ?? "Sign-in could not be completed." : null;
   return <main className="grid min-h-screen place-items-center bg-[#f8f5f0] px-5 py-12">
