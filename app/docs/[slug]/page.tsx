@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 type Section = { heading: string; paragraphs: string[]; points?: string[] };
 type Topic = { slug: string; title: string; summary: string; intro: string[]; sections: Section[] };
 
-export const topics: Topic[] = [
+const topics: Topic[] = [
 {
  slug:"what-is-trippy", title:"What is Trippy?", summary:"Understand the Trippy platform, its purpose, its main features and how the member experience fits together.",
  intro:[
@@ -175,7 +175,7 @@ export const topics: Topic[] = [
 }
 ];
 
-export function getTopic(slug: string) { return topics.find((topic) => topic.slug === slug); }
+function getTopic(slug: string) { return topics.find((topic) => topic.slug === slug); }
 
 function SiteHeader() {
  return <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
