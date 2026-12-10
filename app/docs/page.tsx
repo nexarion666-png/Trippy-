@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
-import { topics } from "./[slug]/page";
+
+const topics = [
+ {slug:"what-is-trippy",title:"What is Trippy?",summary:"Understand the Trippy platform, its purpose, its main features and how the member experience fits together."},
+ {slug:"mission-and-vision",title:"Mission and vision",summary:"Learn why Trippy exists, the principles behind the community and the direction the project aims to take."},
+ {slug:"joining-and-account-confirmation",title:"Joining and account confirmation",summary:"A practical guide to connecting X, completing onboarding and reaching your Trippy dashboard."},
+ {slug:"x-reputation",title:"How X Reputation works",summary:"Understand the one-time reputation assessment, the 1,000-point scale and the limits of social account metrics."},
+ {slug:"onboarding-tasks",title:"Onboarding tasks",summary:"A detailed explanation of the required welcome actions, proof submissions and completion status."},
+ {slug:"usdt-and-trippy-rewards",title:"USDT and $TRIPPY rewards",summary:"Understand reward types, proposed conversion, balances, funding, eligibility and the difference between credits and transfers."},
+ {slug:"quests",title:"Quests",summary:"Learn how Trippy quests work, how to complete tasks, submit evidence and follow an administrator review."},
+ {slug:"referrals",title:"Referrals",summary:"Understand referral links, attribution, qualification requirements and the 500 $TRIPPY referral reward rule."},
+ {slug:"daily-streak",title:"Daily check-in and streaks",summary:"Learn the seven-day check-in schedule, UTC claim window, streak resets and how rewards are credited."},
+ {slug:"accounts-deletion-and-faq",title:"Accounts, deletion and frequently asked questions",summary:"Account management, disconnecting X, deletion considerations and answers to common member questions."}
+];
 
 export default function DocsPage() {
  return <main className="min-h-screen bg-[#f8f5f0]">
