@@ -110,8 +110,10 @@ export async function POST(request: NextRequest) {
       if (!username || /^(home|explore|search|notifications|messages|i|settings)$/i.test(username)) {
         return NextResponse.json({ error: "For an X Follow quest, use the target account's profile link." }, { status: 400 });
       }
-      const lookup = await xGet(new URL(`https://api.x.com/2/users/by/username/${encodeURIComponent(username)}`), accessToken) as XPage & { data?: { id: string } };
-      const targetId = (lookup.data as unknown as { id?: string } | undefined)?.id;
+      const lookupResponse = await fetch(`https://api.x.com/2/users/by/username/${encodeURIComponent(username)}`, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+      const lookup = await lookupResponse.json().catch(() => ({})) as { data?: { id?: string } };
+      if (!lookupResponse.ok) throw new Error(lookupResponse.status === 401 || lookupResponse.status === 403 ? "X did not authorize this check. Reconnect X and approve the Like and Follow permissions. If it continues, your X API plan may not include this endpoint." : "X could not look up the target account. Please try again later.");
+      const targetId = lookup.data?.id;
       if (!targetId) return NextResponse.json({ error: "Could not find the X account in the task link." }, { status: 400 });
       verified = await containsId(`https://api.x.com/2/users/${encodeURIComponent(xUserId)}/following`, accessToken, targetId, 1000);
     }
