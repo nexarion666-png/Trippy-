@@ -16,11 +16,12 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function getAi(): AiBinding | null {
+async function getAi(): Promise<AiBinding | null> {
   try {
-    const context = getCloudflareContext() as unknown as { env?: { AI?: AiBinding } };
+    const context = await getCloudflareContext({ async: true }) as unknown as { env?: { AI?: AiBinding } };
     return context.env?.AI ?? null;
-  } catch {
+  } catch (error) {
+    console.error("Unable to access Cloudflare Workers AI binding:", error);
     return null;
   }
 }
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
     proofUrl = objectPath;
 
-    const ai = getAi();
+    const ai = await getAi();
     if (!ai) {
       aiReviewStatus = "unavailable";
       aiReviewNote = "AI verification is unavailable; sent to admin review.";
