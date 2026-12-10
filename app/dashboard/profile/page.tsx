@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
   return (
-    <main className="min-h-screen bg-[#f8f5f0] px-5 pt-10 pb-28 text-[#2b1a12]">
+    <main className="trippy-forest-page min-h-screen px-5 pt-10 pb-28">
       <div className="mx-auto max-w-4xl">
         <Link href="/dashboard" className="text-sm font-bold text-[#9a6847]">← Dashboard</Link>
         <h1 className="mt-5 text-3xl font-black">Your profile</h1>
