@@ -15,7 +15,8 @@ export async function GET(request: NextRequest) {
     response_type: "code",
     client_id: process.env.X_CLIENT_ID!,
     redirect_uri: process.env.X_REDIRECT_URI!,
-    scope: "users.read tweet.read offline.access",
+    // Additional read-only permissions for automatic Like and Follow quest checks.
+    scope: "users.read tweet.read like.read follows.read offline.access",
     state,
     code_challenge: challenge,
     code_challenge_method: "S256",
