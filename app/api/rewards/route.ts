@@ -20,7 +20,7 @@ export async function GET() {
       .select("id, slug, title, description, task_url, reward_usdt, reward_trippy_tokens, verification_type, starts_at, ends_at")
       .eq("is_active", true).order("created_at", { ascending: true }),
     supabase.from("trippy_user_quests")
-      .select("quest_id, status, proof_url, submitted_at")
+      .select("quest_id, status, opened_at")
       .eq("x_user_id", xUserId),
     supabase.from("trippy_reward_ledger")
       .select("id, event_type, amount_usdt, amount_trippy_tokens, status, description, created_at")
@@ -41,7 +41,7 @@ export async function GET() {
     quests: activeQuests.map((quest) => ({
       ...quest,
       user_status: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.status ?? "available",
-      proof_url: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.proof_url ?? null
+      opened_at: userQuestsResult.data?.find((item) => item.quest_id === quest.id)?.opened_at ?? null
     })),
     transactions: ledgerResult.data ?? []
   }, { headers: { "Cache-Control": "private, no-store" } });
