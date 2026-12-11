@@ -1,0 +1,1 @@
+import C from "../admin-reward-settings"; import S from "../admin-section"; export default function Page(){return <S title="Reward settings" description="Configure daily check-in and qualified referral rewards."><C/></S>}
