@@ -46,6 +46,14 @@ export default function AdminQuestControls() {
     <label className="block text-xs font-bold">Task link (where users complete this quest)<input type="url" maxLength={2048} value={taskUrl} onChange={e=>setTaskUrl(e.target.value)} placeholder="https://x.com/your-post or https://example.com/task" className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm"/></label>
     <label className="block text-xs font-bold">Task type<select value={taskType} onChange={e=>setTaskType(e.target.value as Quest["task_type"])} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm"><option value="like">Like (screenshot)</option><option value="repost">Repost (screenshot)</option><option value="follow">Follow (screenshot)</option><option value="comment">Comment (direct X link)</option><option value="website">Website (screenshot)</option></select></label>
     <label className="block text-xs font-bold">Description<textarea required minLength={5} maxLength={2000} rows={3} value={description} onChange={e=>setDescription(e.target.value)} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm"/></label>
+    <div className="rounded-xl border border-[#2b1a12]/10 bg-white p-3">
+     <h4 className="text-sm font-black">Task reward</h4>
+     <p className="mt-1 text-xs font-normal text-[#765b49]">Set what a user earns when this quest submission is approved. You can reward USDT, TRIPPY tokens, or both.</p>
+     <div className="mt-3 grid grid-cols-2 gap-3">
+      <label className="block text-xs font-bold">USDT reward<input type="number" min="0" max="1000000" step="0.01" inputMode="decimal" value={rewardUsdt} onChange={e=>setRewardUsdt(e.target.value)} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm" placeholder="0.00"/></label>
+      <label className="block text-xs font-bold">TRIPPY token reward<input type="number" min="0" max="1000000000000" step="1" inputMode="numeric" value={rewardTokens} onChange={e=>setRewardTokens(e.target.value)} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm" placeholder="0"/></label>
+     </div>
+    </div>
     <div className="grid grid-cols-2 gap-3"><label className="block text-xs font-bold">Starts at<input type="datetime-local" value={startsAt} onChange={e=>setStartsAt(e.target.value)} className="mt-1 w-full rounded-xl border bg-white px-2 py-2 text-xs"/></label><label className="block text-xs font-bold">Ends at<input type="datetime-local" value={endsAt} onChange={e=>setEndsAt(e.target.value)} className="mt-1 w-full rounded-xl border bg-white px-2 py-2 text-xs"/></label></div>
     <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={isActive} onChange={e=>setIsActive(e.target.checked)}/>Publish this quest</label>
     <button disabled={busy} className="w-full rounded-xl bg-[#2b1a12] px-4 py-3 text-sm font-bold text-white">{editingId?"Save quest changes":"Create quest"}</button>
