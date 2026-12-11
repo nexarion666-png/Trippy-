@@ -1,0 +1,1 @@
+import C from "../admin-user-controls"; import S from "../admin-section"; export default function Page(){return <S title="User management" description="Search members, inspect account status, adjust balances and suspend or restore accounts."><C/></S>}
