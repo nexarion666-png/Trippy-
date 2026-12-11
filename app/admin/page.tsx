@@ -22,7 +22,7 @@ export default async function AdminPage(){
  db.from("trippy_profiles").select("x_user_id",{count:"exact",head:true}),
  db.from("trippy_profiles").select("x_user_id",{count:"exact",head:true}).not("onboarding_completed_at","is",null),
  db.from("trippy_quests").select("id",{count:"exact",head:true}),
- db.from("trippy_quest_submissions").select("id",{count:"exact",head:true}).eq("status","pending"),
+ db.from("trippy_user_quests").select("id",{count:"exact",head:true}).eq("status","submitted"),
  db.from("trippy_referrals").select("id",{count:"exact",head:true}),
  db.from("trippy_reward_ledger").select("id",{count:"exact",head:true})]);
  const labels=["Registered users","Onboarded users","Quests","Pending submissions","Referrals","Reward records"];
