@@ -1,0 +1,1 @@
+import C from "../admin-quest-submissions"; import S from "../admin-section"; export default function Page(){return <S title="Quest submissions" description="Review proof submissions, approve or reject them, and inspect AI screening results."><C/></S>}
