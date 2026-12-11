@@ -1,0 +1,1 @@
+import C from "../admin-onboarding-controls"; import S from "../admin-section"; export default function Page(){return <S title="Onboarding activity" description="Compare completed onboarding tasks with recorded task-link opens."><C/></S>}
