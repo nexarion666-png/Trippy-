@@ -1,0 +1,1 @@
+import C from "../admin-quest-controls"; import S from "../admin-section"; export default function Page(){return <S title="Quest management" description="Create and edit quests, configure task links and rewards, and publish or pause tasks."><C/></S>}
