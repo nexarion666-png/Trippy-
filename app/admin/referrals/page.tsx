@@ -1,0 +1,1 @@
+import C from "../admin-referral-controls"; import S from "../admin-section"; export default function Page(){return <S title="Referral management" description="Inspect referral attribution, qualification and reward status."><C/></S>}
