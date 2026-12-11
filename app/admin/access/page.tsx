@@ -1,0 +1,1 @@
+import C from "../admin-access-controls"; import S from "../admin-section"; export default function Page(){return <S title="Super Admin access" description="Manage the approved Super Admin accounts. At least one active administrator must remain."><C/></S>}
