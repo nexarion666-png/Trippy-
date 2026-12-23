@@ -13,13 +13,27 @@ export default async function DashboardPage() {
   if (!xUserId) redirect("/login");
   const { data: profile, error } = await getSupabaseAdmin()
     .from("trippy_profiles")
-    .select("x_username, display_name, avatar_url, score, score_breakdown, estimated_usdt, estimated_trippy_tokens, score_calculated_at, onboarding_completed_at, usdt_balance, trippy_token_balance")
+    .select("x_username, display_name, avatar_url, score, score_breakdown, estimated_usdt, estimated_trippy_tokens, score_calculated_at, onboarding_completed_at, x_created_at, x_metrics, usdt_balance, trippy_token_balance")
     .eq("x_user_id", xUserId)
     .maybeSingle();
   if (error || !profile) redirect("/login?error=profile_unavailable");
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
-  const breakdown = (profile.score_breakdown ?? {}) as Record<string, number>;
+  const xMetrics = (profile.x_metrics ?? {}) as Record<string, number>;
+  const accountAge = (() => {
+    if (!profile.x_created_at) return "Unavailable";
+    const days = Math.max(0, Math.floor((Date.now() - new Date(profile.x_created_at).getTime()) / 86400000));
+    const years = Math.floor(days / 365);
+    const months = Math.floor((days % 365) / 30);
+    return years ? years + "y " + months + "m" : months ? months + " months" : days + " days";
+  })();
+  const metricRows = [
+    ["Account age", accountAge],
+    ["Followers", Number(xMetrics.followers_count ?? 0).toLocaleString() + " followers"],
+    ["Posts", Number(xMetrics.tweet_count ?? 0).toLocaleString() + " posts"],
+    ["Engagement", Number(xMetrics.like_count ?? 0).toLocaleString() + " likes"],
+    ["Activity & quality", Number(xMetrics.following_count ?? 0).toLocaleString() + " following · " + Number(xMetrics.listed_count ?? 0).toLocaleString() + " lists"],
+  ];
   return (
     <main className="trippy-forest-page min-h-screen px-5 pt-10 pb-28">
       <div className="mx-auto max-w-4xl">
@@ -41,16 +55,10 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-black">Your reputation breakdown</h2>
           
           <div className="mt-6 divide-y divide-[#8a6846]/20">
-            {[
-              ["Account age", "accountAge"],
-              ["Followers", "followers"],
-              ["Posts", "posts"],
-              ["Engagement", "engagement"],
-              ["Activity & quality", "activityQuality"],
-            ].map(([label, key]) => (
-              <div key={key} className="flex items-start justify-between gap-4 py-4">
-                <div className="min-w-0"><h3 className="font-bold">{label}</h3></div>
-                <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{Number(breakdown[key] ?? 0)} pts</span>
+            {metricRows.map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between gap-4 py-4">
+                <h3 className="font-bold">{label}</h3>
+                <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{value}</span>
               </div>
             ))}
           </div>
