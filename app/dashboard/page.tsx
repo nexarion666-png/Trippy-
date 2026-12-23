@@ -32,7 +32,7 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-10 text-center">
             <p className="text-xs font-bold uppercase tracking-[.25em] text-[#d1a77c]">Your initial X score</p>
-            <div className="score-reveal mt-2 text-7xl font-black tabular-nums">{profile.score}<span className="text-2xl text-white/50">/1000</span></div>
+            <div className="score-reveal mt-2 text-7xl font-black tabular-nums">{profile.score}</div>
             <p className="mt-3 text-sm text-white/65">Your one-time starting reputation snapshot</p>
           </div>
         </section>
