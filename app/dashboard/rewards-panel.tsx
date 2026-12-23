@@ -142,14 +142,10 @@ export default function RewardsPanel({ section = "all" }: { section?: "all" | "r
         </div>
         <p className="mt-3 text-center text-[11px] text-[#8b7769]">Complete all 7 days to earn 2,800 $TRIPPY. Miss a day and your streak starts again at Day 1.</p>
       </> : null}
-      {data && <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#f8f5f0] p-4"><p className="text-xs text-[#765b49]">Available USDT</p><p className="mt-1 text-2xl font-black">${Number(data.balances.usdt_balance).toFixed(2)}</p></div>
-        <div className="rounded-2xl bg-[#f8f5f0] p-4"><p className="text-xs text-[#765b49]">$TRIPPY balance</p><p className="mt-1 text-2xl font-black">{Number(data.balances.trippy_token_balance).toLocaleString()}</p></div>
-      </div>}
     </div>}
     {section !== "quests" && <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-xl font-black">Your rewards</h2><p className="mt-1 text-sm text-[#765b49]">Approved quest rewards are added to your balance.</p></div><span className="rounded-full bg-[#f5eee7] px-3 py-1 text-xs font-bold text-[#765b49]">{data?.balances.daily_streak ?? 0} day streak</span></div>
-      {loading ? <p className="mt-5 text-sm text-[#765b49]">Loading rewards…</p> : data ? <><div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-[#f8f5f0] p-4"><p className="text-xs text-[#765b49]">Available USDT</p><p className="mt-1 text-2xl font-black">${Number(data.balances.usdt_balance).toFixed(2)}</p></div><div className="rounded-2xl bg-[#f8f5f0] p-4"><p className="text-xs text-[#765b49]">$TRIPPY balance</p><p className="mt-1 text-2xl font-black">{Number(data.balances.trippy_token_balance).toLocaleString()}</p></div></div><button onClick={checkin} disabled={!!busy} className="mt-5 rounded-xl bg-[#2b1a12] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy === "checkin" ? "Please wait…" : "Daily check-in"}</button></> : null}
+      {loading ? <p className="mt-5 text-sm text-[#765b49]">Loading rewards…</p> : data ? <><button onClick={checkin} disabled={!!busy} className="mt-5 rounded-xl bg-[#2b1a12] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy === "checkin" ? "Please wait…" : "Daily check-in"}</button></> : null}
     </div>}
     {section !== "rewards" && <div className="rounded-3xl border border-[#2b1a12]/10 bg-white p-6 sm:p-8">
       <h2 className="text-xl font-black">Quests</h2><p className="mt-1 text-sm text-[#765b49]">Complete the task and submit the requested proof. Rewards are released after verification.</p>
