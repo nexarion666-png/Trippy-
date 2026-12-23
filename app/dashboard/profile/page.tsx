@@ -25,7 +25,7 @@ export default async function ProfilePage() {
   if (!xUserId) redirect("/login");
   const { data: profile } = await getSupabaseAdmin()
     .from("trippy_profiles")
-    .select("x_username, display_name, avatar_url, score, onboarding_completed_at, x_created_at, x_metrics, last_x_connected_at")
+    .select("x_username, display_name, avatar_url, score, onboarding_completed_at, x_created_at, x_metrics, last_x_connected_at, usdt_balance, trippy_token_balance")
     .eq("x_user_id", xUserId)
     .maybeSingle();
   if (!profile) redirect("/login?error=profile_unavailable");
@@ -75,6 +75,10 @@ export default async function ProfilePage() {
           </div>
         </section>
 
+        <section className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="trippy-parchment rounded-2xl border border-[#d5b47b]/40 p-5 shadow-md"><p className="text-xs font-semibold text-[#765b49]">USDT balance</p><p className="mt-2 text-3xl font-black tabular-nums">${Number(profile.usdt_balance ?? 0).toFixed(2)}</p></div>
+          <div className="trippy-parchment rounded-2xl border border-[#d5b47b]/40 p-5 shadow-md"><p className="text-xs font-semibold text-[#765b49]">$TRIPPY balance</p><p className="mt-2 text-3xl font-black tabular-nums">{formatCount(profile.trippy_token_balance)}</p></div>
+        </section>
         <section className="mt-7">
           <div className="flex items-end justify-between gap-3">
             <div>
