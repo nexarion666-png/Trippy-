@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import DashboardNav from "./dashboard-nav";
+import DashboardAnimatedBalances from "./dashboard-animated-balances";
 import { getCurrentXUserId, SESSION_COOKIE } from "@/lib/auth-session";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -32,13 +33,9 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-10 text-center">
             <p className="text-xs font-bold uppercase tracking-[.25em] text-[#d1a77c]">Your initial X score</p>
-            <div className="score-reveal mt-2 text-7xl font-black tabular-nums">{profile.score}</div>
+            <DashboardAnimatedBalances score={Number(profile.score ?? 0)} usdt={Number(profile.usdt_balance ?? 0)} trippy={Number(profile.trippy_token_balance ?? 0)} />
             <p className="mt-3 text-sm text-white/65">Your one-time starting reputation snapshot</p>
           </div>
-        </section>
-        <section className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="trippy-parchment rounded-3xl p-6"><p className="text-sm text-[#765b49]">Main USDT balance</p><p className="mt-2 text-3xl font-black">${Number(profile.usdt_balance ?? 0).toFixed(2)} <span className="text-sm font-bold text-green-700">Credited</span></p></div>
-          <div className="trippy-parchment rounded-3xl p-6"><p className="text-sm text-[#765b49]">Main $TRIPPY balance</p><p className="mt-2 text-3xl font-black">{Number(profile.trippy_token_balance ?? 0).toLocaleString()} <span className="text-sm font-bold text-green-700">Credited</span></p></div>
         </section>
         <section className="mt-6 trippy-parchment rounded-3xl p-6 sm:p-8">
           <h2 className="text-xl font-black">Your reputation breakdown</h2>
