@@ -145,3 +145,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .trippy-forest-page .text-teak-100,
 .trippy-forest-page .text-teak-200 { color:#fff0ce !important; }
 .trippy-forest-page article > a:first-child { color:#f0d18d !important; }
+
+/* Reputation category titles must remain legible on the parchment dashboard card. */
+.trippy-forest-page .trippy-parchment h3 {
+  color:#49321d !important;
+  font-weight:900 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.38);
+}
+.trippy-forest-page .trippy-parchment .reputation-category-name {
+  display:inline-block;
+  color:#382516 !important;
+  background:rgba(255,248,226,.58);
+  border:1px solid rgba(116,80,50,.24);
+  border-radius:.65rem;
+  padding:.2rem .55rem;
+}
