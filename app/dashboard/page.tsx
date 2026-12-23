@@ -27,12 +27,13 @@ export default async function DashboardPage() {
     const months = Math.floor((days % 365) / 30);
     return years ? years + "y " + months + "m" : months ? months + " months" : days + " days";
   })();
+  const scoreBreakdown = (profile.score_breakdown ?? {}) as Record<string, number>;
   const metricRows = [
-    ["Account age", accountAge],
-    ["Followers", Number(xMetrics.followers_count ?? 0).toLocaleString() + " followers"],
-    ["Posts", Number(xMetrics.tweet_count ?? 0).toLocaleString() + " posts"],
-    ["Engagement", Number(xMetrics.like_count ?? 0).toLocaleString() + " likes"],
-    ["Activity & quality", Number(xMetrics.following_count ?? 0).toLocaleString() + " following · " + Number(xMetrics.listed_count ?? 0).toLocaleString() + " lists"],
+    ["Account age", accountAge, "accountAge"],
+    ["Followers", Number(xMetrics.followers_count ?? 0).toLocaleString() + " followers", "followers"],
+    ["Posts", Number(xMetrics.tweet_count ?? 0).toLocaleString() + " posts", "posts"],
+    ["Engagement", Number(xMetrics.like_count ?? 0).toLocaleString() + " likes", "engagement"],
+    ["Activity & quality", Number(xMetrics.following_count ?? 0).toLocaleString() + " following · " + Number(xMetrics.listed_count ?? 0).toLocaleString() + " lists", "activityQuality"],
   ];
   return (
     <main className="trippy-forest-page min-h-screen px-5 pt-10 pb-28">
@@ -55,10 +56,10 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-black">Your reputation breakdown</h2>
           
           <div className="mt-6 divide-y divide-[#8a6846]/20">
-            {metricRows.map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-4 py-4">
-                <h3 className="font-bold">{label}</h3>
-                <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{value}</span>
+            {metricRows.map(([label, value, key]) => (
+              <div key={key} className="flex items-center justify-between gap-4 py-4">
+                <div className="min-w-0"><h3 className="font-bold">{label}</h3><p className="mt-1 text-sm text-[#765b49]">{value}</p></div>
+                <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{Number(scoreBreakdown[key] ?? 0)} pts</span>
               </div>
             ))}
           </div>
