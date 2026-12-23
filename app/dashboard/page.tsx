@@ -39,22 +39,21 @@ export default async function DashboardPage() {
         </section>
         <section className="mt-6 trippy-parchment rounded-3xl p-6 sm:p-8">
           <h2 className="text-xl font-black">Your reputation breakdown</h2>
-          <p className="mt-2 text-sm leading-6 text-[#765b49]">See how your connected X account contributes to your Trippy reputation.</p>
+          
           <div className="mt-6 divide-y divide-[#8a6846]/20">
             {[
-              ["Account age", "Based on how long your X account has been active.", "accountAge"],
-              ["Followers", "Based on the audience following your X account.", "followers"],
-              ["Posts", "Based on the number of posts published from your account.", "posts"],
-              ["Engagement", "Based on the likes your posts have received.", "engagement"],
-              ["Activity & quality", "Based on your account's community presence and follower-to-following balance.", "activityQuality"],
-            ].map(([label, detail, key]) => (
+              ["Account age", "accountAge"],
+              ["Followers", "followers"],
+              ["Posts", "posts"],
+              ["Engagement", "engagement"],
+              ["Activity & quality", "activityQuality"],
+            ].map(([label, key]) => (
               <div key={key} className="flex items-start justify-between gap-4 py-4">
-                <div className="min-w-0"><h3 className="font-bold">{label}</h3><p className="mt-1 text-sm leading-5 text-[#765b49]">{detail}</p></div>
+                <div className="min-w-0"><h3 className="font-bold">{label}</h3></div>
                 <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{Number(breakdown[key] ?? 0)} pts</span>
               </div>
             ))}
           </div>
-          <p className="mt-6 text-xs leading-5 text-[#8b7769]">Your one-time X snapshot reward has been credited to your main balances after onboarding confirmation.</p>
         </section>
         <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link href="/dashboard/rewards" className="trippy-parchment rounded-3xl p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Rewards</h2><p className="mt-1 text-sm text-[#765b49]">View your main balances and reward activity.</p><p className="mt-4 text-sm font-bold">Open rewards →</p></Link><Link href="/dashboard/quests" className="trippy-parchment rounded-3xl p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Quests</h2><p className="mt-1 text-sm text-[#765b49]">Explore available community quests.</p><p className="mt-4 text-sm font-bold">Open quests →</p></Link></section>
       </div>
