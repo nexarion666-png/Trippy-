@@ -7,14 +7,6 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const rows = [
-  ["Account age", "accountAge", "200 points"],
-  ["Followers", "followers", "200 points"],
-  ["Posts", "posts", "150 points"],
-  ["Engagement", "engagement", "250 points"],
-  ["Activity & quality", "activityQuality", "200 points"],
-] as const;
-
 export default async function DashboardPage() {
   const xUserId = await getCurrentXUserId();
   if (!xUserId) redirect("/login");
@@ -49,9 +41,22 @@ export default async function DashboardPage() {
           <div className="trippy-parchment rounded-3xl p-6"><p className="text-sm text-[#765b49]">Main $TRIPPY balance</p><p className="mt-2 text-3xl font-black">{Number(profile.trippy_token_balance ?? 0).toLocaleString()} <span className="text-sm font-bold text-green-700">Credited</span></p></div>
         </section>
         <section className="mt-6 trippy-parchment rounded-3xl p-6 sm:p-8">
-          <h2 className="text-xl font-black">Your score breakdown</h2>
-          <p className="mt-2 text-sm leading-6 text-[#765b49]">This is a one-time snapshot using public X account metrics available to Trippy.</p>
-          <div className="mt-6 space-y-5">{rows.map(([label, key, cap]) => <div key={key}><div className="mb-2 flex justify-between gap-4 text-sm"><span className="font-semibold">{label}</span><span className="font-bold tabular-nums">{Number(breakdown[key] ?? 0)} / {cap.replace(" points", "")}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#eee7df]"><div className="h-full rounded-full bg-[#9a6847]" style={{ width: `${Math.min(100, Number(breakdown[key] ?? 0) / Number(cap.split(" ")[0]) * 100)}%` }} /></div></div>)}</div>
+          <h2 className="text-xl font-black">Your reputation breakdown</h2>
+          <p className="mt-2 text-sm leading-6 text-[#765b49]">See how your connected X account contributes to your Trippy reputation.</p>
+          <div className="mt-6 divide-y divide-[#8a6846]/20">
+            {[
+              ["Account age", "Based on how long your X account has been active.", "accountAge"],
+              ["Followers", "Based on the audience following your X account.", "followers"],
+              ["Posts", "Based on the number of posts published from your account.", "posts"],
+              ["Engagement", "Based on the likes your posts have received.", "engagement"],
+              ["Activity & quality", "Based on your account's community presence and follower-to-following balance.", "activityQuality"],
+            ].map(([label, detail, key]) => (
+              <div key={key} className="flex items-start justify-between gap-4 py-4">
+                <div className="min-w-0"><h3 className="font-bold">{label}</h3><p className="mt-1 text-sm leading-5 text-[#765b49]">{detail}</p></div>
+                <span className="shrink-0 rounded-xl bg-[#efe2cc] px-3 py-2 text-sm font-black tabular-nums text-[#49321d]">{Number(breakdown[key] ?? 0)} pts</span>
+              </div>
+            ))}
+          </div>
           <p className="mt-6 text-xs leading-5 text-[#8b7769]">Your one-time X snapshot reward has been credited to your main balances after onboarding confirmation.</p>
         </section>
         <section className="mt-6 grid gap-4 sm:grid-cols-2"><Link href="/dashboard/rewards" className="trippy-parchment rounded-3xl p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Rewards</h2><p className="mt-1 text-sm text-[#765b49]">View your main balances and reward activity.</p><p className="mt-4 text-sm font-bold">Open rewards →</p></Link><Link href="/dashboard/quests" className="trippy-parchment rounded-3xl p-6 hover:border-[#9a6847]"><h2 className="text-lg font-black">Quests</h2><p className="mt-1 text-sm text-[#765b49]">Explore available community quests.</p><p className="mt-4 text-sm font-bold">Open quests →</p></Link></section>
