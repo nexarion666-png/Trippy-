@@ -100,7 +100,11 @@ export async function GET(request: NextRequest) {
       x_created_at: profile.created_at ?? null,
       x_metrics: profile.public_metrics ?? {},
       ...(!existingProfile && referredBy ? { referred_by_x_user_id: referredBy } : {}),
-      score: initialScore.score,\n      score_breakdown: initialScore.breakdown,\n      estimated_usdt: initialScore.estimated_usdt,\n      estimated_trippy_tokens: initialScore.estimated_trippy_tokens,\n      score_calculated_at: new Date().toISOString(),
+      score: initialScore.score,
+      score_breakdown: initialScore.breakdown,
+      estimated_usdt: initialScore.estimated_usdt,
+      estimated_trippy_tokens: initialScore.estimated_trippy_tokens,
+      score_calculated_at: new Date().toISOString(),
     };
     const { error } = await supabase.from("trippy_profiles").upsert(profileUpdate, { onConflict: "x_user_id" });
     if (error) throw new Error("Could not save the Trippy account.");
