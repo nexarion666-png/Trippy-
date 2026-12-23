@@ -10,7 +10,7 @@ export async function GET() {
   if (!id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = getSupabaseAdmin();
   const [profile, progress, opens] = await Promise.all([
-    db.from("trippy_profiles").select("onboarding_completed_at,score,estimated_usdt,estimated_trippy_tokens").eq("x_user_id", id).maybeSingle(),
+    db.from("trippy_profiles").select("onboarding_completed_at,score,score_breakdown,estimated_usdt,estimated_trippy_tokens").eq("x_user_id", id).maybeSingle(),
     db.from("trippy_onboarding_progress").select("task_key").eq("x_user_id", id),
     db.from("trippy_onboarding_task_opens").select("task_key").eq("x_user_id", id)
   ]);
@@ -21,6 +21,7 @@ export async function GET() {
   return NextResponse.json({
     completed: !!profile.data.onboarding_completed_at,
     score: profile.data.score ?? 0,
+    score_breakdown: profile.data.score_breakdown ?? {},
     estimated_usdt: profile.data.estimated_usdt ?? 0,
     estimated_trippy_tokens: profile.data.estimated_trippy_tokens ?? 0,
     tasks: TASKS.map(key => ({
